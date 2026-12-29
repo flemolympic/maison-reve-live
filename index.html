@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b1220">
-<title>Maison Rêve · visite 3D</title>
+<title>Maison Rêve 3.0 · visite 3D</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b1220;color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
@@ -92,22 +92,34 @@ button.pill{cursor:pointer}
 #flyPad button:active{background:#f6c453;color:#111827}
 #waBtn{width:100%;margin-top:8px;background:rgba(37,211,102,.12);border:1px solid rgba(37,211,102,.45);color:#86efac;border-radius:14px;padding:10px;font-size:13.5px;font-weight:600;cursor:pointer}
 .badge2{font-size:11px;color:#86efac;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.28);border-radius:999px;padding:3px 8px;margin-left:6px}
+#wx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;display:block}
+#fade{position:fixed;inset:0;z-index:60;background:#05070c;opacity:0;pointer-events:none;transition:opacity .45s ease}
+#fade.on{opacity:1}
+.modePill{background:rgba(34,197,94,.18)!important;border-color:rgba(134,239,172,.45)!important;color:#bbf7d0!important}
+.modePill.surv{background:rgba(245,158,11,.2)!important;border-color:rgba(253,224,71,.45)!important;color:#fde68a!important}
+.modePill.spec{background:rgba(168,85,247,.22)!important;border-color:rgba(216,180,254,.5)!important;color:#e9d5ff!important}
+.useBtn{background:rgba(246,196,83,.2)!important;border-color:rgba(246,196,83,.55)!important;color:#fde68a!important}
+#elevBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+#elevBtns button{border:none;border-radius:16px;padding:15px 10px;font-size:15px;font-weight:700;background:#f6c453;color:#1f2937;cursor:pointer}
+#elevBtns button.cur{background:rgba(255,255,255,.12);color:#94a3b8}
 </style>
 </head>
 <body>
 <canvas id="gl"></canvas>
+<canvas id="wx"></canvas>
+<div id="fade"></div>
 <div id="cross" class="off"></div>
 <div id="markers"></div>
 <div id="home">
   <div class="eyebrow">Projet 2026 · maquette interactive</div>
   <h1>Maison <em>Rêve</em></h1>
   <div class="sub">Ton tableau Freeform devient une maison que l'on visite : 20 × 10 m, trois niveaux, du garage au bunker.</div>
-  <div class="meta">WebGL temps réel · textures procédurales, ombres et reflets · pensée pour un iPad 9<br><span style="color:#86efac">Version 2.2 · mises à jour automatiques actives</span></div>
+  <div class="meta">WebGL temps réel · textures procédurales, ombres et reflets · pensée pour un iPad 9<br><span style="color:#86efac">Version 3.0 · modes Minecraft, météo, textures HD et portes interactives</span></div>
   <div class="cta">
     <button id="bEnter" class="btn gold">▶︎ Entrer dans la maison</button>
     <button id="bProj" class="btn ghost">Découvrir le projet</button>
   </div>
-  <div class="homefoot">Vol créatif · ZQSD pour se déplacer · Espace monter · Maj descendre · glisse pour regarder</div>
+  <div class="homefoot">ZQSD se déplacer · F3/F4 modes · F5 vue Steve · clic droit interagir · glisse pour regarder</div>
   <div id="guide">
     <svg width="26" height="30" viewBox="0 0 26 30"><path d="M2 2 L2 24 L8.5 18.4 L12.8 27.6 L16.4 25.8 L12.2 16.8 L21 16.4 Z" fill="#f6c453" stroke="#1f2937" stroke-width="1.4" stroke-linejoin="round"/></svg>
     <div class="tip">Tiens, par ici !</div>
@@ -117,13 +129,16 @@ button.pill{cursor:pointer}
   <div class="topbar">
     <button id="bHome" class="pill" title="Accueil">⌂ <span id="levelName">Extérieur</span></button>
     <div class="rightbtns">
+      <button id="modePill" class="pill modePill" title="Changer de mode (F3/F4)">🕹️ Créatif</button>
+      <button id="weatherPill" class="pill" title="Changer la météo">☀️ Soleil</button>
+      <button id="useBtn" class="pill useBtn" title="Interagir (clic droit / E)">✋</button>
       <button id="bChat3d" class="pill">💬</button>
       <button id="bList" class="pill">☰ Éléments</button>
       <button id="bHelp" class="pill">?</button>
     </div>
   </div>
   <div id="joy"><div id="knob"></div></div>
-  <div id="hint">ZQSD · Espace monter · Maj descendre<br>Glisse sur la vue pour regarder.</div>
+  <div id="hint">ZQSD · Espace sauter/monter<br>F3/F4 modes · F5 Steve · clic droit</div>
   <div id="flyPad"><button id="upBtn" aria-label="Monter">▲</button><button id="downBtn" aria-label="Descendre">▼</button></div>
   <div id="floorBar"></div>
 </div>
@@ -150,7 +165,7 @@ button.pill{cursor:pointer}
 <div id="toast"></div>
 <script>
 'use strict';
-var MR_VERSION = '2.2.0';
+var MR_VERSION = '3.0.0';
 var H = 2.75, T = 0.14;
 var ccache = {};
 var M={PAINT:0,WOOD:1,FLOOR:2,TILE:3,CONCRETE:4,GRASS:5,WATER:6,GLASS:7,METAL:8,SOLAR:9,FABRIC:10,MARBLE:11,FOLIAGE:12,EMIT:13,SCREEN:14,DARK:15};
@@ -170,6 +185,7 @@ mset(M.FOLIAGE,'#3a7d52 #4f9a68 #357a4c #57a56f #3f8f5a #58b06f #16a34a #14532d 
 mset(M.EMIT,'#f6c453 #f59e0b #eab308 #fde68a #fb923c #f97316 #fca5a5');
 mset(M.SCREEN,'#22c55e #4ade80 #93c5fd #bae6fd #7dd3fc #38bdf8 #0ea5e9');
 mset(M.DARK,'#1f2937 #111827 #0f172a #1e293b #374151 #0f172a');
+mset(M.PAINT,'#b98a68 #d9a37d #0e9aa7 #2f4b9b #0a6f7a #2b1b12 #141414');
 function matForHex(h){
   if(MSETS[h]!==undefined) return MSETS[h];
   var r=parseInt(h.substr(0,2),16),g=parseInt(h.substr(2,2),16),b=parseInt(h.substr(4,2),16);
@@ -266,9 +282,50 @@ function tree(L,cx,cz,s,col1,col2){
   pushEllipsoid(L,cx+0.08*s,2.72*s,cz+0.12*s,0.8*s,0.72*s,0.8*s,'#58a86b',9,6);
 }
 
+function flower(L,x,z,h,c,s){
+  s=s||1; pushBox(L,x-0.025*s,0,z-0.025*s,0.05*s,h,0.05*s,'#3f8654');
+  pushEllipsoid(L,x,h+0.03,z,0.10*s,0.065*s,0.10*s,c,6,4);
+  pushEllipsoid(L,x+0.08*s,h-0.01,z+0.04*s,0.085*s,0.06*s,0.085*s,c,5,3);
+  pushEllipsoid(L,x-0.06*s,h-0.02,z-0.05*s,0.08*s,0.055*s,0.08*s,'#fde68a',5,3);
+}
+function shrub(L,x,z,s,c1,c2){
+  s=s||1;
+  pushEllipsoid(L,x,0.52*s,z,0.55*s,0.52*s,0.55*s,c1||'#2f6f45',8,5);
+  pushEllipsoid(L,x-0.32*s,0.42*s,z+0.18*s,0.38*s,0.35*s,0.38*s,c2||'#4f9a68',7,4);
+  pushEllipsoid(L,x+0.3*s,0.48*s,z-0.15*s,0.4*s,0.38*s,0.4*s,c2||'#57a56f',7,4);
+}
+function flowerBed(L,x0,z0,w,d,cols,seed){
+  pushBox(L,x0,0,z0,w,0.09,d,'#5b3a25');
+  pushBox(L,x0-0.08,0,z0-0.08,w+0.16,0.16,0.1,'#a16a45'); pushBox(L,x0-0.08,0,z0+d-0.02,w+0.16,0.16,0.1,'#a16a45');
+  pushBox(L,x0-0.08,0,z0,0.1,0.16,d,'#a16a45'); pushBox(L,x0+w-0.02,0,z0,0.1,0.16,d,'#a16a45');
+  var n=Math.max(4,Math.floor(w/0.52)), m=Math.max(1,Math.floor(d/0.5)), i,j;
+  for(j=0;j<m;j++) for(i=0;i<n;i++){
+    var fx=x0+0.3+i*(w-0.6)/(n-1)+((i+j)%2)*0.08, fz=z0+0.32+j*(d-0.64)/Math.max(1,m-1), cc=cols[(i+j+ (seed||0))%cols.length];
+    if((i+j)%3===0) shrub(L,fx,fz,0.35,'#2f6f45','#4f9a68'); else flower(L,fx,fz,0.28+0.12*((i*7+j)%5)/4,cc,0.9+0.2*((i+j)%3)/2);
+  }
+}
+function raisedBed(L,x,z,w,d,kind){
+  pushBox(L,x,0,z,w,0.16,d,'#5b3a25'); pushBox(L,x+0.08,0.16,z+0.08,w-0.16,0.05,d-0.16,'#4a3528');
+  pushBox(L,x-0.06,0,z-0.06,w+0.12,0.46,0.1,'#a16207'); pushBox(L,x-0.06,0,z+d-0.04,w+0.12,0.46,0.1,'#a16207');
+  pushBox(L,x-0.06,0,z,0.1,0.46,d,'#a16207'); pushBox(L,x+w-0.04,0,z,0.1,0.46,d,'#a16207');
+  var rows=Math.max(2,Math.floor(d/0.36)), cols=Math.max(3,Math.floor(w/0.42)), i,j;
+  for(j=0;j<rows;j++) for(i=0;i<cols;i++){
+    var px=x+0.24+i*(w-0.48)/Math.max(1,cols-1), pz=z+0.2+j*(d-0.4)/Math.max(1,rows-1);
+    var cc=kind==='carotte'?'#4ade80':kind==='fraise'?'#16a34a':kind==='salade'?'#86efac':'#22c55e';
+    pushEllipsoid(L,px,0.32,pz,0.13,0.1+0.05*((i+j)%3)/2,0.13,cc,6,4);
+    if(kind==='fraise') pushEllipsoid(L,px+0.05,0.27,pz+0.03,0.055,0.055,0.055,'#ef4444',5,3);
+    if(kind==='carotte') pushBox(L,px-0.02,0.28,pz+0.12,0.04,0.14,0.04,'#f97316');
+  }
+}
+function gardenLight(L,x,z){
+  pushBox(L,x-0.045,0,z-0.045,0.09,1.15,0.09,'#334155');
+  pushBox(L,x-0.13,1.15,z-0.13,0.26,0.05,0.26,'#1e293b');
+  pushEllipsoid(L,x,1.28,z,0.125,0.14,0.125,'#fde68a',7,5);
+  pushBox(L,x-0.14,1.39,z-0.14,0.28,0.05,0.28,'#1e293b');
+}
 function buildExt(){
-  var L = mkLevel('Extérieur',{x:10,z:21.5,yaw:0,minX:-24,maxX:44,minZ:-22,maxZ:30});
-  pushBox(L,-30,-0.2,-30,80,0.2,80,'#8fb877');
+  var L = mkLevel('Extérieur',{x:10,z:21.5,yaw:0,minX:-32,maxX:78,minZ:-34,maxZ:42});
+  pushBox(L,-40,-0.2,-40,130,0.2,130,'#8fb877');
   pushBox(L,-2,-0.06,10,24,0.07,12,'#a7c98d');
   pushBox(L,5.1,0,10,2.7,0.035,11,'#d9cdb8');
   pushBox(L,10,0,10.3,20,0.03,0.6,'#d9cdb8');
@@ -304,14 +361,31 @@ function buildExt(){
   pushBox(L,-5.2,0,6.2,2.4,1.8,1.8,'#0d9488');
   pushBox(L,-5.25,1.8,6.15,2.5,0.16,1.9,'#134e4a');
   pushBox(L,-5.6,0,6.7,0.35,1.5,0.35,'#115e59');
-  pushBox(L,-5.15,0,2.85,0.3,11,0.3,'#94a3b8');
-  pushBox(L,-6.0,9.6,2.95,2.0,0.12,0.1,'#cbd5e1');
-  pushBox(L,-5.9,8.4,2.95,1.8,0.12,0.1,'#cbd5e1');
-  pushBox(L,-5.3,10.6,2.7,0.9,0.5,0.5,'#e2e8f0');
-  pushBox(L,23.85,0,-4.15,0.3,10,0.3,'#94a3b8');
-  pushBox(L,23.0,8.7,-4.05,2.0,0.12,0.1,'#cbd5e1');
-  pushBox(L,23.15,7.4,-4.05,1.7,0.12,0.1,'#cbd5e1');
-  pushBox(L,24.15,9.3,-4.3,0.5,0.7,0.5,'#e2e8f0');
+  // ── Seconde parcelle technique, éloignée de la maison : relais 400 km et 5G/6G ──
+  pushBox(L,46,-0.08,-35,30,0.17,26,'#93a0aa');
+  pushBox(L,46,0.09,-35,30,0.025,0.3,'#e2e8f0');
+  pushBox(L,46,0.09,-9.8,30,0.025,0.3,'#e2e8f0');
+  var fi; for(fi=0;fi<8;fi++){ pushBox(L,46.2+fi*3.9,0.08,-34.7,0.16,1.15,0.16,'#64748b'); pushBox(L,46.2+fi*3.9,0.08,-10.25,0.16,1.15,0.16,'#64748b'); }
+  pushBox(L,46.1,1.12,-34.75,27.6,0.09,0.1,'#94a3b8'); pushBox(L,46.1,1.12,-10.3,27.6,0.09,0.1,'#94a3b8');
+  for(fi=0;fi<8;fi++){ pushBox(L,73.35,0.08,-34.6+fi*3.2,0.16,1.15,0.16,'#64748b'); } pushBox(L,73.4,1.12,-34.65,0.1,0.09,24.4,'#94a3b8');
+  pushBox(L,52,0.12,-27.8,5.2,2.55,3.3,'#475569'); pushBox(L,51.8,2.67,-28,5.6,0.16,3.7,'#1e293b');
+  pushBox(L,53.7,0.75,-28.35,1.1,1.65,0.08,'#1f2937'); pushBox(L,54.84,1.1,-28.1,0.05,0.24,0.06,'#22c55e');
+  pushBox(L,52.3,1.75,-27.86,0.85,0.55,0.05,'#38bdf8'); pushBox(L,53.5,1.75,-27.86,0.85,0.55,0.05,'#0ea5e9');
+  pushBox(L,55.75,0.1,-26.85,0.5,0.38,0.5,'#94a3b8'); pushBox(L,55.78,0.1,-26.62,0.44,0.07,0.11,'#f6c453');
+  pushBox(L,55.75,0.3,-27.15,0.3,14.5,0.3,'#94a3b8');
+  pushBox(L,55.35,4.1,-27.15,1.1,0.09,0.09,'#cbd5e1'); pushBox(L,55.35,6.2,-27.15,1.1,0.09,0.09,'#cbd5e1'); pushBox(L,55.35,8.3,-27.15,1.1,0.09,0.09,'#cbd5e1'); pushBox(L,55.35,10.4,-27.15,1.1,0.09,0.09,'#cbd5e1');
+  pushBox(L,54.6,13.9,-27.4,1.95,0.15,0.12,'#e2e8f0'); pushBox(L,54.9,12.1,-27.4,1.8,0.15,0.12,'#e2e8f0');
+  pushBox(L,56.35,14.45,-27.45,1.05,0.85,0.55,'#e2e8f0'); pushBox(L,55.7,11.95,-27.65,0.8,0.8,0.8,'#dbeafe');
+  pushEllipsoid(L,56.9,15.15,-27.4,0.62,0.8,0.62,'#f8fafc',12,8); pushBox(L,56.82,15.12,-26.78,0.16,0.16,0.08,'#f6c453');
+  pushBox(L,55.83,14.8,-27.08,0.14,0.35,0.14,'#ef4444');
+  pushBox(L,65.9,0.1,-20.0,0.55,0.4,0.55,'#94a3b8');
+  pushBox(L,65.95,0.35,-20.05,0.4,12.3,0.4,'#e2e8f0');
+  pushBox(L,65.55,3.2,-20.05,1.2,0.1,0.1,'#cbd5e1'); pushBox(L,65.55,5.0,-20.05,1.2,0.1,0.1,'#cbd5e1'); pushBox(L,65.55,6.8,-20.05,1.2,0.1,0.1,'#cbd5e1');
+  pushBox(L,65.1,11.7,-20.1,0.85,1.7,0.22,'#1d4ed8'); pushBox(L,66.25,11.7,-20.1,0.85,1.7,0.22,'#1d4ed8');
+  pushBox(L,65.55,11.7,-19.55,0.85,1.7,0.22,'#2563eb'); pushBox(L,65.55,11.7,-20.65,0.85,1.7,0.22,'#2563eb');
+  pushBox(L,66.02,12.9,-19.92,0.14,0.65,0.14,'#ef4444'); pushBox(L,65.62,13.67,-20.25,0.66,0.1,0.66,'#e2e8f0');
+  pushEllipsoid(L,65.6,7.3,-19.95,0.4,0.48,0.4,'#f8fafc',10,7); pushEllipsoid(L,66.72,5.5,-20.15,0.4,0.48,0.4,'#f8fafc',10,7);
+  pushBox(L,49.2,0.12,-32.1,2.1,1.45,0.12,'#dc2626'); pushBox(L,49.32,0.48,-32.2,1.86,0.07,0.04,'#fff'); pushBox(L,49.32,0.9,-32.2,1.86,0.07,0.04,'#fff');
   tree(L,-15,-8,1.1,'#3a7d52','#4f9a68');
   tree(L,-14,22,1.25,'#357a4c','#57a56f');
   tree(L,37,13.5,1.1,'#3a7d52','#4f9a68');
@@ -319,12 +393,31 @@ function buildExt(){
   tree(L,12,-11,1.05,'#3a7d52','#4f9a68');
   tree(L,40,27,1.15,'#357a4c','#57a56f');
   tree(L,-17,4,1.0,'#3a7d52','#4f9a68');
+  // ── Jardin vivant : parterres, potager, haies, luminaires et coin détente ──
+  flowerBed(L,2.4,12.1,2.2,6.8,['#f472b6','#facc15','#fb7185','#a78bfa','#f97316'],1);
+  flowerBed(L,8.55,11.9,2.1,4.0,['#fde047','#f472b6','#60a5fa','#fb923c'],2);
+  flowerBed(L,8.55,16.6,2.1,4.3,['#c084fc','#f87171','#facc15','#fdf2f8'],3);
+  raisedBed(L,12.2,11.6,3.1,1.35,'salade'); raisedBed(L,15.7,11.6,3.1,1.35,'fraise');
+  raisedBed(L,12.2,13.3,3.1,1.35,'carotte'); raisedBed(L,15.7,13.3,3.1,1.35,'salade');
+  raisedBed(L,12.2,15.0,3.1,1.35,'tomate'); raisedBed(L,15.7,15.0,3.1,1.35,'fraise');
+  for(var gi=0;gi<8;gi++){ shrub(L,12.0+gi*1.05,17.15,0.72+0.1*(gi%3),'#2f6f45','#4f9a68'); }
+  for(var gj=0;gj<5;gj++){ shrub(L,0.7+gj*0.72,20.1,0.78+0.08*(gj%2),'#357a4c','#57a56f'); }
+  gardenLight(L,4.85,12.0); gardenLight(L,4.85,15.6); gardenLight(L,4.85,19.2);
+  gardenLight(L,8.05,21.4); gardenLight(L,4.85,22.4);
+  pushBox(L,23.6,0.06,7.5,2.0,0.14,0.85,'#f8fafc'); pushBox(L,23.65,0.2,7.55,1.9,0.12,0.12,'#e2e8f0'); pushBox(L,23.65,0.2,8.1,1.9,0.12,0.12,'#e2e8f0');
+  pushBox(L,26.0,0.06,7.5,2.0,0.14,0.85,'#f8fafc'); pushBox(L,26.05,0.2,7.55,1.9,0.12,0.12,'#e2e8f0'); pushBox(L,26.05,0.2,8.1,1.9,0.12,0.12,'#e2e8f0');
+  pushBox(L,28.2,0,7.85,0.09,2.45,0.09,'#94a3b8'); pushDisk(L,28.245,2.35,7.895,1.55,'#f6c453',18);
+  pushBox(L,28.15,1.05,7.1,0.95,0.07,0.34,'#c49566'); pushBox(L,28.15,1.05,8.15,0.95,0.07,0.34,'#c49566');
+  for(var gk=0;gk<16;gk++){ var gx=1.2+gk*0.47; shrub(L,gx,23.4,0.42+0.09*((gk*3)%4)/3,'#3a7d52','#58b06f'); if(gk%3===0) flower(L,gx+0.15,23.0,0.34,['#f472b6','#fde047','#a78bfa'][gk%3],1.1); }
+  plant(L,8.55,20.3,0.95); plant(L,1.7,21.2,1.05);
+  for(var gl2=0;gl2<4;gl2++){ pushBox(L,11.3+gl2*1.4,0.08,-0.35,0.75,0.45,0.42,'#b07a4b'); pushEllipsoid(L,11.67+gl2*1.4,0.66,-0.14,0.36,0.25,0.3,'#f472b6',7,4); }
   L.block.push({x0:-0.9,x1:20.9,z0:-0.9,z1:10.9});
   L.block.push({x0:23.2,x1:34.8,z0:1.2,z1:6.8});
   L.block.push({x0:26.55,x1:27.35,z0:13.55,z1:14.35});
   L.block.push({x0:-11.5,x1:-4.5,z0:10.5,z1:17.5});
   L.block.push({x0:27.8,x1:34.2,z0:16.8,z1:23.2});
   L.block.push({x0:-5.4,x1:-2.8,z0:6.0,z1:8.2});
+  addHot(L,'ext_tech',[59,2.4,-20],'🗼','La parcelle technique isolée','Les deux mâts sont volontairement éloignés de la maison, sur une parcelle dédiée de 30 × 26 m close, à environ 60 m de l’entrée. On peut ainsi les voir de loin et les explorer séparément : abri technique, baie radio, mât 400 km et station 5G/6G.','parcelle technique antenne relais 5G 6G séparée maison','parcelle technique relais antennes isolée');
   addHot(L,'ext_maison',[10,4.8,10.7],'🏡','La maison','Un volume de 20 × 10 m sur trois niveaux, soit environ 600 m² développés. Le rez-de-chaussée accueille l’entrée, la boutique et la technique, l’étage 1 la vie de famille, l’étage 2 les loisirs et le bunker. La façade sud porte l’entrée et le garage.','maison contemporaine 20 m de façade trois niveaux','maison maison facade extérieur volume');
   addHot(L,'ext_pool',[29,1.3,4],'🏊','La piscine 10 × 4 m','40 m² d’eau, soit 10 × 4 m comme sur ton croquis. Elle est chauffée par le surplus photovoltaïque et remplie en priorité avec l’eau de la citerne, ce qui limite le recours au réseau.','piscine 10 x 4 m chauffage solaire','piscine piscine eau natation');
   addHot(L,'ext_wind',[27,7.1,14],'🌬️','L’éolienne 6 m','Une éolienne domestique de 6 m de haut, complémentaire des panneaux solaires : elle produit surtout la nuit et en hiver. Sur ton terrain, elle couvre à peu près l’entretien de la piscine et la consommation de secours du bunker.','éolienne domestique 6 m prix installation','éolienne eolienne vent energie');
@@ -332,8 +425,8 @@ function buildExt(){
   addHot(L,'ext_cistern',[-8,0.8,14],'💧','La citerne enterrée de 500 m³','500 m³ sous la pelouse, soit plusieurs mois d’autonomie en eau. Elle récupère la pluie des toitures et reçoit aussi l’eau déjà recyclée du circuit gris. Une pompe automatique la met sous pression pour la maison.','citerne eau de pluie enterrée grande capacité','citerne eau pluie reserve 500');
   addHot(L,'ext_pond',[31,0.8,20],'🐟','Le bassin à poissons','Un bassin d’eau douce près de la maison. Il peut servir de réserve vivante pour l’aquaponie du mini-jardin du bunker : les déjections des poissons nourrissent les plantes, qui filtrent l’eau.','bassin à poissons jardin aquaponie','bassin poissons mare eau');
   addHot(L,'ext_recycle',[-4,2.3,6.9],'♻️','Le recyclage des eaux usées','Un module compact traite les eaux grises (douches, lavabos, machines) et les renvoie vers les chasses d’eau et l’arrosage. Compte 25 à 30 % d’eau potable économisée.','recyclage eaux grises domestiques système','recyclage eaux usées usée traitement');
-  addHot(L,'ext_ant1',[-5,11.5,3],'📡','L’antenne « message crypté »','Un mât de 11 m pour la liaison longue portée annoncée jusqu’à 400 km, avec chiffrement. Point sérieux : une telle liaison n’est pas libre en France, il faut une licence ou une bande autorisée. Le vrai réseau passera par la fibre et l’antenne 5G ci-contre.','antenne longue portée 400 km chiffrement réglementation France','antenne crypté cryptee 400 km message');
-  addHot(L,'ext_ant2',[24,10.4,-4],'📶','L’antenne 5G / 6G','Mât dédié aux connexions du bunker et des serveurs : routeur 5G extérieur aujourd’hui, 6G demain quand les équipements grand public existeront. La fibre arrive au local serveurs par le sous-sol.','routeur 5G extérieur antenne particuliers','antenne 5G 6G réseau');
+  addHot(L,'ext_ant1',[56,15.8,-27],'📡','L’antenne « message crypté » à 400 km','Un mât de 11 m pour la liaison longue portée annoncée jusqu’à 400 km, avec chiffrement. Point sérieux : une telle liaison n’est pas libre en France, il faut une licence ou une bande autorisée. Le vrai réseau passera par la fibre et l’antenne 5G ci-contre.','antenne longue portée 400 km chiffrement réglementation France','antenne crypté cryptee 400 km message');
+  addHot(L,'ext_ant2',[66,13.2,-20],'📶','L’antenne 5G / 6G','Mât dédié aux connexions du bunker et des serveurs : routeur 5G extérieur aujourd’hui, 6G demain quand les équipements grand public existeront. La fibre arrive au local serveurs par le sous-sol.','routeur 5G extérieur antenne particuliers','antenne 5G 6G réseau');
   return L;
 }
 
@@ -561,6 +654,7 @@ function buildE1(){
   addHot(L,'e1_reception',[7.1,1.9,7.6],'🛋️','La salle de réception','Près de 29 m² pour recevoir : canapé en L, table basse, grand écran mural et mobilier clair sur parquet. De quoi asseoir huit à dix personnes, ou projeter un film en famille.','salon 29 m2 aménagement canapé table basse écran mural','réception salon séjour recevoir');
   addHot(L,'e1_cuisine',[12.9,1.8,7.9],'🍳','La cuisine','Environ 20 m² : plan de travail en L sur le mur sud, îlot central avec évier, réfrigérateur américain et rangements hauts. Le sol gris clair tranche avec le parquet des pièces de vie.','cuisine îlot central 20 m2 réfrigérateur américain aménagement','cuisine îlot réfrigérateur');
   addHot(L,'e1_dining',[17.5,1.8,7.6],'🍽️','La salle à manger','22 m² avec une table en bois de 2,60 m pour six à huit couverts, six chaises, un tapis et un buffet. Elle communique avec le couloir central, comme la cuisine juste à côté.','salle à manger 22 m2 table 8 personnes buffet','salle à manger table repas');
+  addHot(L,'e1_ascenseur',[11.75,2.3,2.7],'🛗','L’ascenseur · Étage 1','La cabine dessert le garage et le hall au rez-de-chaussée, la vie de famille à cet étage et les loisirs sous le toit. Touche un étage ci-dessous pour partir : les portes se ferment et la cabine s’arrête à destination.','ascenseur étage 1 maison','ascenseur');
   return L;
 }
 function buildE2(){
@@ -693,6 +787,7 @@ function buildE2(){
   addHot(L,'e2_jardin',[14.0,1.9,9.35],'🌱','Le mini-jardin hydroponique','Deux tables de culture sous LED roses, sans terre : laitues, herbes aromatiques et tomates cerises. L’eau riche du bassin à poissons sert d’engrais, c’est le principe de l’aquaponie.','mini jardin hydroponique intérieur LED basilic salade','mini jardin hydroponique plantes');
   addHot(L,'e2_bassin',[17.6,1.2,8.0],'🐠','Le bassin à poissons intérieur','Un bassin circulaire d’un mètre de rayon, fermé et filtré, qui peut accueillir des poissons robustes. En plus de la nourriture, il fournit de l’eau fertile pour le mini-jardin.','aquaponie bassin poissons intérieur maison','bassin poissons intérieur aquaculture');
   addHot(L,'e2_stock',[14.2,2.2,6.0],'🥫','Le stock de nourriture','Trois étagères hautes de la réserve : conserves, riz, pâtes, bocaux et rations. Rotation tous les six mois pour que rien ne périme. C’est ce qui rend le bunker crédible en cas de crise.','réserve alimentaire longue conservation rotation 6 mois','stock nourriture réserve conserves');
+  addHot(L,'e2_ascenseur',[11.75,2.3,2.7],'🛗','L’ascenseur · Étage 2','La cabine dessert le garage et le hall au rez-de-chaussée, la vie de famille à l’étage 1 et les loisirs sous le toit. Touche un étage ci-dessous pour partir.','ascenseur étage 2 bunker maison','ascenseur');
   return L;
 }
 
@@ -700,10 +795,40 @@ function buildE2(){
 'use strict';
 var home=document.getElementById('home'), hud=document.getElementById('hud'), cross=document.getElementById('cross'), markers=document.getElementById('markers'), sheet=document.getElementById('sheet'), sheetBody=document.getElementById('sheetBody'), chat=document.getElementById('chat'), msgs=document.getElementById('msgs'), chips=document.getElementById('chips'), chatInput=document.getElementById('chatInput'), toast=document.getElementById('toast'), floorBar=document.getElementById('floorBar'), guide=document.getElementById('guide');
 var levels=[buildExt(),buildRDC(),buildE1(),buildE2()];
+var doors=[],playerBuf=null,playerCount=0,IDENT=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+function modelMat(angle,tx,ty,tz){ var c=Math.cos(angle),s=Math.sin(angle); return [c,0,-s,0, 0,1,0,0, s,0,c,0, tx,ty,tz,1]; }
+function addDoor(li,id,x,z,w,h,base,swing,color){
+  var d={id:id,level:li,x:x,z:z,w:w,h:h,base:base,swing:swing,angle:base,open:false,color:color,buf:null,count:0};
+  var bl;
+  if(base===0) bl={x0:x,x1:x+w,z0:z-0.07,z1:z+0.07,door:d}; else bl={x0:x-0.07,x1:x+0.07,z0:z,z1:z+w,door:d};
+  levels[li].block.push(bl); doors.push(d);
+}
+addDoor(0,'porte_entree',5.5,10.0,1.18,2.24,0,1.42,'#8b5e3c');
+addDoor(1,'porte_buanderie',3.6,1.0,0.96,2.04,-Math.PI/2,1.38,'#c49566');
+addDoor(1,'porte_serveurs',5.4,3.4,0.96,2.04,0,-1.32,'#b07a4b');
+addDoor(1,'porte_vente',3.6,6.2,0.96,2.04,-Math.PI/2,-1.38,'#c49566');
+addDoor(1,'porte_coeur',9.6,4.6,1.16,2.26,0,1.4,'#8b6b4a');
+addDoor(1,'porte_garage',12.8,6.0,1.06,2.06,-Math.PI/2,1.38,'#475569');
+addDoor(2,'porte_ch1',1.6,4.4,0.96,2.04,0,1.38,'#c49566');
+addDoor(2,'porte_ch2',6.4,4.4,0.96,2.04,0,1.38,'#a97c50');
+addDoor(2,'porte_ch3',14.0,4.4,0.96,2.04,0,1.38,'#c49566');
+addDoor(2,'porte_ch4',17.8,4.4,0.96,2.04,0,1.38,'#a97c50');
+addDoor(2,'porte_bain',1.6,5.6,0.96,2.04,0,-1.38,'#e2e8f0');
+addDoor(2,'porte_reception',6.8,5.6,1.16,2.26,0,-1.38,'#c49566');
+addDoor(2,'porte_cuisine',12.4,5.6,0.96,2.04,0,-1.38,'#e2e8f0');
+addDoor(2,'porte_dining',17.0,5.6,1.16,2.26,0,-1.38,'#a97c50');
+addDoor(3,'porte_ch5',1.4,4.4,0.96,2.04,0,1.38,'#c49566');
+addDoor(3,'porte_ch6',6.0,4.4,0.96,2.04,0,1.38,'#a97c50');
+addDoor(3,'porte_jeux_enf',13.8,4.4,0.96,2.04,0,1.38,'#0e7490');
+addDoor(3,'porte_jeux_ad',17.6,4.4,0.96,2.04,0,1.38,'#7c3aed');
+addDoor(3,'porte_trav_enf',1.6,5.6,0.96,2.04,0,-1.38,'#0e7490');
+addDoor(3,'porte_trav_ad',6.0,5.6,0.96,2.04,0,-1.38,'#a97c50');
+addDoor(3,'porte_bunker',10.0,5.6,1.06,2.12,0,1.36,'#475569');
+
 var canvas=document.getElementById('gl');
 var gl=null;
 try{ gl=canvas.getContext('webgl',{antialias:true,alpha:false,powerPreference:'high-performance'})||canvas.getContext('experimental-webgl'); }catch(e){ gl=null; }
-var program=null,uVP=null,uCam=null,uFog=null,uTime=null,uIndoor=null,uHasShadow=null,uTex=null,uShadowTex=null,uLightVP=null,aPos=null,aNor=null,aCol=null,aMat=null;
+var program=null,uVP=null,uCam=null,uFog=null,uTime=null,uIndoor=null,uHasShadow=null,uTex=null,uShadowTex=null,uLightVP=null,aPos=null,aNor=null,aCol=null,aMat=null,uModel=null,uWX=null,uFlash=null;
 var skyProgram=null,skyBuf=null,skyLoc={};
 var shProgram=null,shPos=null,shVP=null,shFbo=null,shTex=null,shSize=1024,shReady=false;
 var atlasTex=null;
@@ -722,10 +847,12 @@ var VS=[
 'attribute float aMat;',
 'uniform mat4 uVP;',
 'uniform mat4 uLightVP;',
+'uniform mat4 uModel;',
 'varying vec3 vN; varying vec3 vC; varying vec3 vP; varying float vMat; varying vec4 vSh;',
 'void main(){',
-'  vN=aNor; vC=aCol; vP=aPos; vMat=aMat; vSh=uLightVP*vec4(aPos,1.0);',
-'  gl_Position=uVP*vec4(aPos,1.0);',
+'  vec4 wp=uModel*vec4(aPos,1.0);',
+'  vN=(uModel*vec4(aNor,0.0)).xyz; vC=aCol; vP=wp.xyz; vMat=aMat; vSh=uLightVP*wp;',
+'  gl_Position=uVP*wp;',
 '}'].join('\n');
 var FS=[
 '#ifdef GL_FRAGMENT_PRECISION_HIGH',
@@ -735,7 +862,7 @@ var FS=[
 '#endif',
 'varying vec3 vN; varying vec3 vC; varying vec3 vP; varying float vMat; varying vec4 vSh;',
 'uniform vec3 uCam;',
-'uniform float uTime; uniform float uIndoor; uniform float uHasShadow; uniform float uFog;',
+'uniform float uTime; uniform float uIndoor; uniform float uHasShadow; uniform float uFog; uniform float uWX; uniform float uFlash;',
 'uniform sampler2D uTex; uniform sampler2D uShadowTex;',
 'float unpackDepth(vec4 rgba){ return dot(rgba, vec4(1.0,1.0/255.0,1.0/65025.0,1.0/16581375.0)); }',
 'float shadowFactor(){',
@@ -750,6 +877,9 @@ var FS=[
 '}',
 'vec3 finalize(vec3 c){',
 '  c=max(c,0.0);',
+'  float wx=clamp(uWX,0.0,3.0);',
+'  c*=mix(1.0,0.58,wx/3.0);',
+'  c+=vec3(0.5,0.58,0.75)*uFlash*0.55;',
 '  c=(c*(2.51*c+0.03))/(c*(2.43*c+0.59)+0.14);',
 '  return pow(clamp(c,0.0,1.0),vec3(1.0/2.2));',
 '}',
@@ -803,7 +933,11 @@ var FS=[
 '  float mi=float(mat);',
 '  vec2 cell=vec2(mod(mi,4.0),floor(mi/4.0));',
 '  vec3 tex=texture2D(uTex,(cell+local)*0.25).rgb;',
-'  albedo*=tex*1.16;',
+'  vec3 texB=texture2D(uTex,(cell+fract(uv*2.37+vec2(0.31,0.67)))*0.25).rgb;',
+'  float grain=mix(dot(tex,vec3(0.3333)),dot(texB,vec3(0.3333)),0.42);',
+'  albedo*=mix(vec3(0.82+0.36*grain),tex,0.7)*1.23;',
+'  float micro=0.96+0.08*sin(vP.x*71.0+sin(vP.z*43.0)*2.0)*sin(vP.y*67.0+vP.z*29.0);',
+'  albedo*=micro;',
 '  vec3 col;',
 '  if(uIndoor>0.5){',
 '    vec3 amb=vec3(0.33,0.34,0.4);',
@@ -850,7 +984,7 @@ var SKY_VS=['attribute vec2 aP; varying vec2 vP; void main(){ vP=aP; gl_Position
 var SKY_FS=[
 'precision highp float;',
 'varying vec2 vP;',
-'uniform vec3 uFwd; uniform vec3 uRight; uniform vec3 uUp; uniform float uTan; uniform float uAspect; uniform float uTime;',
+'uniform vec3 uFwd; uniform vec3 uRight; uniform vec3 uUp; uniform float uTan; uniform float uAspect; uniform float uTime; uniform float uWX;',
 'float hash21(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }',
 'float noise21(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(hash21(i),hash21(i+vec2(1.0,0.0)),f.x),mix(hash21(i+vec2(0.0,1.0)),hash21(i+vec2(1.0,1.0)),f.x),f.y); }',
 'float fbm21(vec2 p){ return 0.55*noise21(p)+0.28*noise21(p*2.03+vec2(17.1,3.7))+0.17*noise21(p*4.1+vec2(4.2,9.8)); }',
@@ -871,6 +1005,11 @@ var SKY_FS=[
 '    vec3 cc=mix(vec3(0.76,0.83,0.93),vec3(1.0,0.99,0.97),smoothstep(0.5,0.84,n));',
 '    col=mix(col,cc,c*0.8);',
 '  }',
+'  float wx=clamp(uWX,0.0,3.0);',
+'  float greyAmt=clamp(wx*0.42,0.0,1.0);',
+'  vec3 grey=mix(vec3(0.54,0.60,0.68),vec3(0.23,0.27,0.33),clamp((wx-1.0)/2.0,0.0,1.0));',
+'  col=mix(col,grey*smoothstep(-0.08,0.35,y),greyAmt);',
+'  col+=vec3(0.55,0.62,0.8)*uFlash*0.4;',
 '  gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);',
 '}'].join('\n');
 var SH_VS=['attribute vec3 aPos; uniform mat4 uLightVP; void main(){ gl_Position=uLightVP*vec4(aPos,1.0); }'].join('\n');
@@ -930,12 +1069,49 @@ function initShadow(){
     gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.bindRenderbuffer(gl.RENDERBUFFER,null);
   }catch(e){ shReady=false; }
 }
+function initDynamics(){
+  doors.forEach(function(d){
+    var tmp=mkLevel('door',{x:0,z:0,yaw:0,minX:0,maxX:1,minZ:0,maxZ:1});
+    var pc=d.color==='#475569'?'#64748b':(d.color==='#e2e8f0'?'#cbd5e1':'#a97c50');
+    pushBox(tmp,0,0.015,-0.04,d.w,d.h-0.02,0.08,d.color);
+    if(d.color==='#475569'){
+      pushBox(tmp,0.1,0.14,-0.055,d.w-0.2,d.h*0.38,0.025,'#64748b');
+      pushBox(tmp,0.1,d.h*0.54,-0.055,d.w-0.2,d.h*0.34,0.025,'#64748b');
+      pushBox(tmp,0.08,d.h*0.5,-0.07,d.w-0.16,0.045,0.03,'#f6c453');
+    } else {
+      pushBox(tmp,0.13,0.16,-0.055,d.w-0.26,d.h*0.35,0.025,pc);
+      pushBox(tmp,0.13,d.h*0.55,-0.055,d.w-0.26,d.h*0.31,0.025,pc);
+      pushBox(tmp,0.16,0.24,-0.065,d.w-0.32,d.h*0.24,0.02,d.color);
+      pushBox(tmp,0.16,d.h*0.6,-0.065,d.w-0.32,d.h*0.2,0.02,d.color);
+    }
+    pushBox(tmp,d.w-0.19,0.98,-0.105,0.075,0.09,0.21,'#f6c453');
+    pushBox(tmp,0.02,0.05,-0.065,0.08,d.h-0.1,0.13,'#475569');
+    var arr=new Float32Array(tmp.arr); d.buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,d.buf); gl.bufferData(gl.ARRAY_BUFFER,arr,gl.STATIC_DRAW); d.count=arr.length/10;
+  });
+  var P=mkLevel('steve',{x:0,z:0,yaw:0,minX:0,maxX:1,minZ:0,maxZ:1});
+  // jambes bleues et chaussures
+  pushBox(P,-0.30,0.10,-0.14,0.26,0.62,0.28,'#2f4b9b'); pushBox(P,0.04,0.10,-0.14,0.26,0.62,0.28,'#2f4b9b');
+  pushBox(P,-0.31,0,-0.19,0.28,0.14,0.38,'#374151'); pushBox(P,0.03,0,-0.19,0.28,0.14,0.38,'#374151');
+  // torse tee-shirt turquoise
+  pushBox(P,-0.34,0.72,-0.18,0.68,0.72,0.36,'#0e9aa7');
+  // bras : manches turquoise puis avant-bras peau
+  pushBox(P,-0.60,1.08,-0.16,0.26,0.36,0.32,'#0a6f7a'); pushBox(P,0.34,1.08,-0.16,0.26,0.36,0.32,'#0a6f7a');
+  pushBox(P,-0.60,0.72,-0.16,0.26,0.38,0.32,'#d9a37d'); pushBox(P,0.34,0.72,-0.16,0.26,0.38,0.32,'#d9a37d');
+  // tête carrée, cheveux, yeux et bouche
+  pushBox(P,-0.24,1.42,-0.24,0.48,0.50,0.48,'#d9a37d');
+  pushBox(P,-0.25,1.84,-0.25,0.50,0.12,0.50,'#2b1b12'); pushBox(P,-0.25,1.58,0.20,0.50,0.28,0.07,'#2b1b12');
+  pushBox(P,-0.25,1.76,-0.265,0.11,0.18,0.03,'#2b1b12'); pushBox(P,0.14,1.76,-0.265,0.11,0.18,0.03,'#2b1b12');
+  pushBox(P,-0.17,1.67,-0.253,0.10,0.075,0.025,'#f8fafc'); pushBox(P,0.07,1.67,-0.253,0.10,0.075,0.025,'#f8fafc');
+  pushBox(P,-0.13,1.67,-0.266,0.045,0.075,0.02,'#334155'); pushBox(P,0.085,1.67,-0.266,0.045,0.075,0.02,'#334155');
+  pushBox(P,-0.09,1.51,-0.255,0.18,0.035,0.02,'#6b3f2a');
+  var pa=new Float32Array(P.arr); playerBuf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,playerBuf); gl.bufferData(gl.ARRAY_BUFFER,pa,gl.STATIC_DRAW); playerCount=pa.length/10;
+}
 function initGL(){
   program=makeProgram(VS,FS);
-  uVP=gl.getUniformLocation(program,'uVP'); uCam=gl.getUniformLocation(program,'uCam'); uTime=gl.getUniformLocation(program,'uTime'); uIndoor=gl.getUniformLocation(program,'uIndoor'); uHasShadow=gl.getUniformLocation(program,'uHasShadow'); uFog=gl.getUniformLocation(program,'uFog'); uTex=gl.getUniformLocation(program,'uTex'); uShadowTex=gl.getUniformLocation(program,'uShadowTex'); uLightVP=gl.getUniformLocation(program,'uLightVP');
+  uVP=gl.getUniformLocation(program,'uVP'); uCam=gl.getUniformLocation(program,'uCam'); uTime=gl.getUniformLocation(program,'uTime'); uIndoor=gl.getUniformLocation(program,'uIndoor'); uHasShadow=gl.getUniformLocation(program,'uHasShadow'); uFog=gl.getUniformLocation(program,'uFog'); uTex=gl.getUniformLocation(program,'uTex'); uShadowTex=gl.getUniformLocation(program,'uShadowTex'); uLightVP=gl.getUniformLocation(program,'uLightVP'); uModel=gl.getUniformLocation(program,'uModel'); uWX=gl.getUniformLocation(program,'uWX'); uFlash=gl.getUniformLocation(program,'uFlash');
   aPos=gl.getAttribLocation(program,'aPos'); aNor=gl.getAttribLocation(program,'aNor'); aCol=gl.getAttribLocation(program,'aCol'); aMat=gl.getAttribLocation(program,'aMat');
   skyProgram=makeProgram(SKY_VS,SKY_FS);
-  skyLoc.fwd=gl.getUniformLocation(skyProgram,'uFwd'); skyLoc.right=gl.getUniformLocation(skyProgram,'uRight'); skyLoc.up=gl.getUniformLocation(skyProgram,'uUp'); skyLoc.tan=gl.getUniformLocation(skyProgram,'uTan'); skyLoc.aspect=gl.getUniformLocation(skyProgram,'uAspect'); skyLoc.time=gl.getUniformLocation(skyProgram,'uTime'); skyLoc.aP=gl.getAttribLocation(skyProgram,'aP');
+  skyLoc.fwd=gl.getUniformLocation(skyProgram,'uFwd'); skyLoc.right=gl.getUniformLocation(skyProgram,'uRight'); skyLoc.up=gl.getUniformLocation(skyProgram,'uUp'); skyLoc.tan=gl.getUniformLocation(skyProgram,'uTan'); skyLoc.aspect=gl.getUniformLocation(skyProgram,'uAspect'); skyLoc.time=gl.getUniformLocation(skyProgram,'uTime'); skyLoc.wx=gl.getUniformLocation(skyProgram,'uWX'); skyLoc.aP=gl.getAttribLocation(skyProgram,'aP');
   skyBuf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,skyBuf); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
   shProgram=makeProgram(SH_VS,SH_FS); shPos=gl.getAttribLocation(shProgram,'aPos'); shVP=gl.getUniformLocation(shProgram,'uLightVP');
   var atlas=buildAtlasCanvas();
@@ -946,6 +1122,7 @@ function initGL(){
     var data=new Float32Array(L.arr); var buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf); gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
     L.buf=buf; L.count=data.length/10; L.arr=null; L.shadow=false;
   });
+  initDynamics();
   LIGHT=vnorm([0.45,0.82,0.35]);
   var ctr=[10,1.5,4], lp=[ctr[0]+LIGHT[0]*90,ctr[1]+LIGHT[1]*90,ctr[2]+LIGHT[2]*90];
   var lm=lookAt(lp,ctr,[0,1,0]), om=ortho(-52,52,-52,52,1,220);
@@ -954,6 +1131,9 @@ function initGL(){
 }
 var cur=0, pos={x:0,y:1.62,z:0}, vel={x:0,y:0,z:0}, yaw=0, pitch=0, entered=false, panelOpen=false, chatOpenFlag=false, lastT=0, timeSec=0;
 var keys={}, joy={fwd:0,strafe:0,id:null}, touchUp=false, touchDown=false;
+var gameMode='creative', prevMode='creative', viewMode=0, onGround=false, lastInteract=0, rideTo=-1, ridePhase=0;
+var WX_NAMES=['Soleil','Nuageux','Pluie','Orage','Neige'], WX_ICONS=['☀️','⛅','🌧️','⛈️','❄️'], WX_LEVELS=[0,0.8,2.2,3,1.25];
+var weather=0, wxLevel=0, wxAuto=0, flashAmt=0, wxParts=[], wxCanvas=null, wxCtx=null;
 (function(){ var eb=levels[0].block; if(eb.length>=6){ eb[0].h=9.2; eb[1].h=0.3; eb[2].h=6.6; eb[3].h=0.3; eb[4].h=0.3; eb[5].h=2.0; } })();
 if(gl){ try{ initGL(); }catch(err){ gl=null; console.error(err); } }
 function resize(){
@@ -973,11 +1153,11 @@ function buildFloorBar(){
   });
 }
 function setLevel(i){
-  cur=i; var st=levels[i].start; pos.x=st.x; pos.z=st.z; pos.y=1.62; vel.x=vel.y=vel.z=0; yaw=st.yaw||0; pitch=0;
+  cur=i; var st=levels[i].start; pos.x=st.x; pos.z=st.z; pos.y=1.62; vel.x=vel.y=vel.z=0; yaw=st.yaw||0; pitch=0; onGround=(gameMode==='survival'); rideTo=-1;
   document.getElementById('levelName').textContent=levels[i].name;
   var bs=floorBar.children; for(var j=0;j<bs.length;j++) bs[j].className='fbtn'+(j===i?' on':'');
   rebuildMarkers(); closeSheet();
-  if(entered) showToast(levels[i].name+' · vol créatif',1500);
+  if(entered) showToast(levels[i].name+' · '+(gameMode==='survival'?'survie':gameMode==='spectator'?'spectateur':'vol créatif'),1500);
 }
 function rebuildMarkers(){
   markers.innerHTML='';
@@ -1002,7 +1182,7 @@ function updateMarkers(VP){
     if(seg<0.7 && cur!==0){ el.style.display='none'; continue; }
     if(cur!==0){
       var nst=Math.max(2,Math.ceil(seg/0.1)), si, sj, blocked=false, bb=levels[cur].block;
-      for(si=1;si<nst&&!blocked;si++){ var tt=si/nst, qx=ex+ddx*tt, qz=ez+ddz*tt, qy=ey+ddy*tt; if(qy>0.02&&qy<H-0.02){ for(sj=0;sj<bb.length;sj++){ var rq=bb[sj]; if(qx>rq.x0+0.01&&qx<rq.x1-0.01&&qz>rq.z0+0.01&&qz<rq.z1-0.01){ blocked=true; break; } } } }
+      for(si=1;si<nst&&!blocked;si++){ var tt=si/nst, qx=ex+ddx*tt, qz=ez+ddz*tt, qy=ey+ddy*tt; if(qy>0.02&&qy<H-0.02){ for(sj=0;sj<bb.length;sj++){ var rq=bb[sj]; if(rq.door&&rq.door.open) continue; if(qx>rq.x0+0.01&&qx<rq.x1-0.01&&qz>rq.z0+0.01&&qz<rq.z1-0.01){ blocked=true; break; } } } }
       if(blocked){ el.style.display='none'; continue; }
     }
     el.style.display='flex';
@@ -1010,17 +1190,58 @@ function updateMarkers(VP){
     el.style.transform='translate('+(sx-19).toFixed(1)+'px,'+(sy-19).toFixed(1)+'px)';
   }
 }
+function setMode(m,announce){
+  if(m===gameMode && announce) { showToast('Mode déjà actif : '+MODE_LABEL[m],1200); return; }
+  prevMode=gameMode; gameMode=m;
+  if(m==='survival'){ if(vel.y>0) vel.y=0; onGround=false; }
+  else if(m==='creative'){ vel.y=0; onGround=false; }
+  else { onGround=false; }
+  var mp=document.getElementById('modePill'); if(mp){ mp.textContent=MODE_ICON[m]+' '+MODE_LABEL[m]; mp.className='pill modePill'+(m==='survival'?' surv':m==='spectator'?' spec':''); }
+  if(announce) showToast(MODE_HELP[m],3200);
+}
+var MODE_ORDER=['survival','creative','spectator'], MODE_LABEL={survival:'Survie',creative:'Créatif',spectator:'Spectateur'}, MODE_ICON={survival:'⛏️',creative:'🕹️',spectator:'👻'};
+var MODE_HELP={survival:'⛏️ Mode Survie · gravité active, Espace pour sauter, impossible de voler. Si tu volais, tu retombes.',creative:'🕹️ Mode Créatif · vol libre avec Espace/Maj, mais les murs et portes fermées bloquent.',spectator:'👻 Mode Spectateur · tu traverses tout, murs, portes, sol et plafond. Espace/Maj pour monter et descendre.'};
+function cycleMode(dir){ var idx=MODE_ORDER.indexOf(gameMode); idx=(idx+dir+MODE_ORDER.length)%MODE_ORDER.length; setMode(MODE_ORDER[idx],true); }
+function toggleView(){ viewMode=viewMode?0:1; showToast(viewMode?'F5 · caméra troisième personne, voici Steve !':'F5 · retour en première personne',1900); }
+function doorLabel(d){ return d.id.replace('porte_','').replace(/_/g,' '); }
+function interact(){
+  if(!entered||locked()) return;
+  var now=Date.now(); if(now-lastInteract<180) return; lastInteract=now;
+  var cp=Math.cos(pitch), fx=Math.sin(yaw)*cp, fy=Math.sin(pitch), fz=-Math.cos(yaw)*cp;
+  var best=null, bs=-999, i, d, cth, cs, cxx, czz, dx, dy, dz, dist, dot, score;
+  for(i=0;i<doors.length;i++){
+    d=doors[i]; if(d.level!==cur) continue;
+    cth=d.angle; cs=Math.cos(cth); var sn=Math.sin(cth);
+    cxx=d.x+cs*(d.w*0.5); czz=d.z-sn*(d.w*0.5); var cyy=d.h*0.5;
+    dx=cxx-pos.x; dy=cyy-pos.y; dz=czz-pos.z; dist=Math.sqrt(dx*dx+dy*dy+dz*dz)||0.001;
+    dot=(dx*fx+dy*fy+dz*fz)/dist; score=dot*2.2-dist*0.18;
+    if(dist<1.9|| (dist<3.7&&dot>0.28)){ if(score>bs){bs=score;best=d;} }
+  }
+  if(best){ best.open=!best.open; showToast((best.open?'🚪 Porte ouverte':'🚪 Porte fermée')+(best.open?' · tu peux passer.':' · elle bloque le passage.'),1300); }
+  else showToast('Vise une porte de près puis clic droit, touche ✋ ou E.',1700);
+}
+function elevatorGo(i){
+  if(rideTo>=0||i===cur) return;
+  rideTo=i; ridePhase=0; closeSheet(); var f=document.getElementById('fade'); if(f) f.classList.add('on');
+  showToast('🛗 Ascenseur · direction '+levels[i].name,1800);
+  try{ if(navigator.vibrate) navigator.vibrate(25); }catch(e){}
+}
 function hit(nx,nz,ny){
+  if(gameMode==='spectator') return false;
   var L=levels[cur], r=0.27, i, b=L.block, st=L.start;
   if(nx<st.minX+r||nx>st.maxX-r||nz<st.minZ+r||nz>st.maxZ-r) return true;
   for(i=0;i<b.length;i++){
     var q=b[i];
+    if(q.door&&q.door.open) continue;
     if(cur===0 && ny > ((q.h===undefined?H:q.h)+0.16)) continue;
     if(nx>q.x0-r&&nx<q.x1+r&&nz>q.z0-r&&nz<q.z1+r) return true;
   }
   return false;
 }
 function update(dt){
+  var fadeEl=document.getElementById('fade');
+  if(rideTo>=0){ ridePhase+=dt; if(ridePhase>0.55){ var dest=rideTo; rideTo=-1; setLevel(dest); if(fadeEl) fadeEl.classList.remove('on'); } return; }
+  for(var di=0;di<doors.length;di++){ var dd=doors[di]; var targ=dd.base+(dd.open?dd.swing:0); dd.angle+=(targ-dd.angle)*Math.min(1,dt*9); }
   var f=0, st=0, upIn=0, hasInput=false;
   if(!locked()){
     if(keys.KeyW||keys.KeyZ||keys.ArrowUp) f+=1;
@@ -1033,30 +1254,56 @@ function update(dt){
     if(f<-1) f=-1; if(f>1) f=1; if(st<-1) st=-1; if(st>1) st=1; if(upIn<-1) upIn=-1; if(upIn>1) upIn=1;
     hasInput=(Math.abs(f)>0.01||Math.abs(st)>0.01||Math.abs(upIn)>0.01);
   }
-  var boost=(keys.ControlLeft||keys.ControlRight)?1.9:1.0;
-  var speed=(cur===0?8.2:5.2)*boost;
-  var cp=Math.cos(pitch), spch=Math.sin(pitch), sy=Math.sin(yaw), cy=Math.cos(yaw);
-  var fx=sy*cp, fy=spch, fz=-cy*cp;
-  var rx=cy, rz=sy;
-  var tx=fx*f+rx*st, ty=fy*f+upIn, tz=fz*f+rz*st;
-  var mag=Math.sqrt(tx*tx+ty*ty+tz*tz); if(mag>1){ tx/=mag; ty/=mag; tz/=mag; }
-  var tvx=tx*speed, tvy=ty*speed, tvz=tz*speed;
+  var survival=(gameMode==='survival'), spectator=(gameMode==='spectator'), flying=!survival;
+  var boost=(keys.ControlLeft||keys.ControlRight)?(survival?1.55:1.9):1.0;
+  var speed=(cur===0?(spectator?13.0:survival?5.2:8.2):(spectator?9.4:survival?4.4:5.2))*boost;
+  var sy=Math.sin(yaw), cy=Math.cos(yaw);
+  // Déplacement horizontal uniquement selon le lacet : regarder le ciel ne fait plus avancer ni décoller.
+  var tx=sy*f+cy*st, tz=-cy*f+sy*st;
+  var hm=Math.sqrt(tx*tx+tz*tz); if(hm>1){ tx/=hm; tz/=hm; }
   var ksm=1-Math.exp(-dt*(hasInput?12:8));
-  vel.x+=(tvx-vel.x)*ksm; vel.y+=(tvy-vel.y)*ksm; vel.z+=(tvz-vel.z)*ksm;
-  var nx=pos.x+vel.x*dt, nz=pos.z+vel.z*dt, ny=pos.y+vel.y*dt;
-  if(cur===0){
-    var minY=0.38;
-    if(pos.x>-0.9&&pos.x<20.9&&pos.z>-0.9&&pos.z<10.9) minY=9.36;
-    if(ny<minY){ ny=minY; if(vel.y<0) vel.y=0; }
-    if(ny>42){ ny=42; if(vel.y>0) vel.y=0; }
+  vel.x+=(tx*speed-vel.x)*ksm; vel.z+=(tz*speed-vel.z)*ksm;
+  if(flying){
+    var tvy=upIn*speed*(spectator?1.05:1.0);
+    vel.y+=(tvy-vel.y)*ksm;
   } else {
-    if(ny<0.34){ ny=0.34; if(vel.y<0) vel.y=0; }
-    if(ny>H-0.24){ ny=H-0.24; if(vel.y>0) vel.y=0; }
+    if(upIn>0 && onGround){ vel.y=6.4; onGround=false; }
+    vel.y-=22.5*dt; if(vel.y<-26) vel.y=-26;
   }
-  if(!hit(nx,pos.z,ny)) pos.x=nx; else vel.x=0;
-  if(!hit(pos.x,nz,ny)) pos.z=nz; else vel.z=0;
-  pos.y=ny;
-  if(Math.abs(pos.x)>70||Math.abs(pos.z)>70){ var s0=levels[cur].start; pos.x=s0.x; pos.z=s0.z; pos.y=1.62; vel.x=vel.y=vel.z=0; }
+  var nx=pos.x+vel.x*dt, nz=pos.z+vel.z*dt, ny=pos.y+vel.y*dt;
+  if(spectator){
+    if(cur===0){ if(ny<-8){ ny=-8; if(vel.y<0) vel.y=0; } if(ny>75){ ny=75; if(vel.y>0) vel.y=0; } }
+    else { if(ny<-2){ ny=-2; if(vel.y<0) vel.y=0; } if(ny>H+3.8){ ny=H+3.8; if(vel.y>0) vel.y=0; } }
+    pos.x=nx; pos.z=nz; pos.y=ny;
+  } else {
+    if(flying){
+      if(cur===0){
+        var minY=0.38;
+        if(nx>-0.9&&nx<20.9&&nz>-0.9&&nz<10.9) minY=9.36;
+        if(ny<minY){ ny=minY; if(vel.y<0) vel.y=0; }
+        if(ny>42){ ny=42; if(vel.y>0) vel.y=0; }
+      } else {
+        if(ny<0.34){ ny=0.34; if(vel.y<0) vel.y=0; }
+        if(ny>H-0.24){ ny=H-0.24; if(vel.y>0) vel.y=0; }
+      }
+    } else {
+      if(cur===0){
+        var gy=((nx>-0.9&&nx<20.9&&nz>-0.9&&nz<10.9)?9.36:1.7);
+        if(ny<=gy){ if(vel.y<=0){ ny=gy; vel.y=0; onGround=true; } } else onGround=false;
+      } else {
+        var gi=1.62;
+        if(ny<=gi){ if(vel.y<=0){ ny=gi; vel.y=0; onGround=true; } } else onGround=false;
+        if(ny>H-0.24){ ny=H-0.24; if(vel.y>0) vel.y=0; }
+      }
+    }
+    if(!hit(nx,pos.z,ny)) pos.x=nx; else vel.x=0;
+    if(!hit(pos.x,nz,ny)) pos.z=nz; else vel.z=0;
+    pos.y=ny;
+  }
+  var st0=levels[cur].start, mg=spectator?24:0.5;
+  if(pos.x<st0.minX-mg||pos.x>st0.maxX+mg||pos.z<st0.minZ-mg||pos.z>st0.maxZ+mg||pos.y<-12||pos.y>80){
+    var s0=st0; pos.x=s0.x; pos.z=s0.z; pos.y=1.62; vel.x=vel.y=vel.z=0; onGround=false;
+  }
 }
 function renderShadow(L){
   if(!shReady) return;
@@ -1073,10 +1320,17 @@ function renderSky(fwd,right,up,tanHalf,aspect,w,h){
   gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
   gl.useProgram(skyProgram);
   gl.uniform3f(skyLoc.fwd,fwd[0],fwd[1],fwd[2]); gl.uniform3f(skyLoc.right,right[0],right[1],right[2]); gl.uniform3f(skyLoc.up,up[0],up[1],up[2]);
-  gl.uniform1f(skyLoc.tan,tanHalf); gl.uniform1f(skyLoc.aspect,aspect); gl.uniform1f(skyLoc.time,timeSec);
+  gl.uniform1f(skyLoc.tan,tanHalf); gl.uniform1f(skyLoc.aspect,aspect); gl.uniform1f(skyLoc.time,timeSec); gl.uniform1f(skyLoc.wx,wxLevel+flashAmt*1.3);
   gl.bindBuffer(gl.ARRAY_BUFFER,skyBuf); gl.enableVertexAttribArray(skyLoc.aP); gl.vertexAttribPointer(skyLoc.aP,2,gl.FLOAT,false,0,0);
   gl.drawArrays(gl.TRIANGLES,0,3);
   gl.depthMask(true); gl.enable(gl.DEPTH_TEST);
+}
+function bindMainMesh(buf){
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf); var stride=40;
+  gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos,3,gl.FLOAT,false,stride,0);
+  gl.enableVertexAttribArray(aNor); gl.vertexAttribPointer(aNor,3,gl.FLOAT,false,stride,12);
+  gl.enableVertexAttribArray(aCol); gl.vertexAttribPointer(aCol,3,gl.FLOAT,false,stride,24);
+  gl.enableVertexAttribArray(aMat); gl.vertexAttribPointer(aMat,1,gl.FLOAT,false,stride,36);
 }
 function render(){
   if(!gl) return;
@@ -1086,10 +1340,17 @@ function render(){
   if(ext) gl.clearColor(0.56,0.75,0.92,1); else gl.clearColor(0.03,0.04,0.065,1);
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   var cp=Math.cos(pitch), spp=Math.sin(pitch), sy=Math.sin(yaw), cy=Math.cos(yaw);
+  var camDir=[sy*cp,spp,-cy*cp];
   var eye=[pos.x,pos.y,pos.z];
-  var dir=[sy*cp,spp,-cy*cp];
-  var right=[cy,0,sy];
-  var up=[-sy*spp,cp,cy*spp];
+  if(viewMode>0){
+    var dist=ext?3.6:2.05;
+    eye=[pos.x-camDir[0]*dist, pos.y-camDir[1]*dist+0.36, pos.z-camDir[2]*dist];
+  }
+  var target=[eye[0]+camDir[0],eye[1]+camDir[1],eye[2]+camDir[2]];
+  if(viewMode>0 && !locked()) target=[pos.x,pos.y-0.28,pos.z];
+  var dir=vnorm(vsub(target,eye));
+  var right=vnorm(vcross(dir,[0,1,0]));
+  var up=vnorm(vcross(right,dir));
   var tanHalf=Math.tan(70*Math.PI/360);
   if(ext){ renderSky(dir,right,up,tanHalf,w/h,w,h); }
   if(ext&&shReady&&!L.shadow) renderShadow(L);
@@ -1097,27 +1358,76 @@ function render(){
   gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.CULL_FACE);
   gl.useProgram(program);
   var P=perspective(70*Math.PI/180,w/h,0.06,220);
-  var Vm=lookAt(eye,[eye[0]+dir[0],eye[1]+dir[1],eye[2]+dir[2]],up);
+  var Vm=lookAt(eye,target,up);
   var VP=mulMat(P,Vm);
   gl.uniformMatrix4fv(uVP,false,new Float32Array(VP));
-  gl.uniformMatrix4fv(uLightVP,false,new Float32Array(LIGHTVP||[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]));
-  gl.uniform3f(uCam,eye[0],eye[1],eye[2]); gl.uniform1f(uTime,timeSec); gl.uniform1f(uIndoor,ext?0:1); gl.uniform1f(uHasShadow,(ext&&shReady)?1:0); gl.uniform1f(uFog,ext?1:0);
+  gl.uniformMatrix4fv(uLightVP,false,new Float32Array(LIGHTVP||IDENT));
+  gl.uniformMatrix4fv(uModel,false,new Float32Array(IDENT));
+  gl.uniform3f(uCam,eye[0],eye[1],eye[2]); gl.uniform1f(uTime,timeSec);
+  gl.uniform1f(uIndoor,ext?0:1); gl.uniform1f(uHasShadow,(ext&&shReady)?1:0); gl.uniform1f(uFog,ext?1:0);
+  gl.uniform1f(uWX,ext?wxLevel+flashAmt*1.25:0); gl.uniform1f(uFlash,ext?flashAmt:0);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,atlasTex); gl.uniform1i(uTex,0);
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,ext&&shTex?shTex:atlasTex); gl.uniform1i(uShadowTex,1);
-  gl.bindBuffer(gl.ARRAY_BUFFER,L.buf);
-  var stride=40;
-  gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos,3,gl.FLOAT,false,stride,0);
-  gl.enableVertexAttribArray(aNor); gl.vertexAttribPointer(aNor,3,gl.FLOAT,false,stride,12);
-  gl.enableVertexAttribArray(aCol); gl.vertexAttribPointer(aCol,3,gl.FLOAT,false,stride,24);
-  gl.enableVertexAttribArray(aMat); gl.vertexAttribPointer(aMat,1,gl.FLOAT,false,stride,36);
-  gl.drawArrays(gl.TRIANGLES,0,L.count);
+  bindMainMesh(L.buf); gl.drawArrays(gl.TRIANGLES,0,L.count);
+  // Portes animées
+  var di,d;
+  for(di=0;di<doors.length;di++){
+    d=doors[di]; if(d.level!==cur||!d.buf) continue;
+    gl.uniformMatrix4fv(uModel,false,new Float32Array(modelMat(d.angle,d.x,0,d.z)));
+    bindMainMesh(d.buf); gl.drawArrays(gl.TRIANGLES,0,d.count);
+  }
+  // Steve en vue troisième personne (F5)
+  if(viewMode>0&&playerBuf&&!locked()){
+    gl.uniformMatrix4fv(uModel,false,new Float32Array(modelMat(-yaw,pos.x,pos.y-1.62,pos.z)));
+    bindMainMesh(playerBuf); gl.drawArrays(gl.TRIANGLES,0,playerCount);
+  }
+  gl.uniformMatrix4fv(uModel,false,new Float32Array(IDENT));
   updateMarkers(VP);
+}
+function buildWxParts(){
+  wxParts=[]; var n=weather===3?460:weather===2?300:weather===4?240:0;
+  for(var i=0;i<n;i++) wxParts.push({x:Math.random(),y:Math.random(),s:0.55+Math.random()*0.95,ph:Math.random()*6.283,len:8+Math.random()*20});
+}
+function setWeather(idx,announce){
+  weather=((idx%WX_NAMES.length)+WX_NAMES.length)%WX_NAMES.length; wxAuto=0; wxLevel=WX_LEVELS[weather]; buildWxParts(); flashAmt=0;
+  var el=document.getElementById('weatherPill'); if(el) el.textContent=WX_ICONS[weather]+' '+WX_NAMES[weather];
+  if(announce) showToast(WX_ICONS[weather]+' Météo · '+WX_NAMES[weather]+(weather===3?' · éclairs et pluie battante':weather===2?' · pluie et sols mouillés':weather===4?' · neige sur le domaine':' · appuie pour changer'),2400);
+}
+function cycleWeather(){ setWeather(weather+1,true); }
+function updateWeather(dt){
+  if(!wxCanvas||!wxCtx){ wxCanvas=document.getElementById('wx'); if(wxCanvas) wxCtx=wxCanvas.getContext('2d'); }
+  if(!wxCanvas||!wxCtx) return;
+  var ext=(cur===0);
+  if(!entered||!ext){ if(wxCanvas._shown){ wxCtx.clearRect(0,0,wxCanvas.width,wxCanvas.height); wxCanvas.style.display='none'; wxCanvas._shown=false; } flashAmt=0; return; }
+  if(!wxCanvas._shown){ wxCanvas.style.display='block'; wxCanvas._shown=true; }
+  var dpr=Math.min(window.devicePixelRatio||1,1.5), cw=Math.floor(window.innerWidth*dpr), ch=Math.floor(window.innerHeight*dpr);
+  if(wxCanvas.width!==cw||wxCanvas.height!==ch){ wxCanvas.width=cw; wxCanvas.height=ch; }
+  wxCtx.setTransform(dpr,0,0,dpr,0,0);
+  var w=window.innerWidth,h=window.innerHeight; wxCtx.clearRect(0,0,w,h);
+  wxAuto+=dt; if(wxAuto>72){ wxAuto=0; setWeather(weather+1,true); }
+  flashAmt*=Math.exp(-dt*6.5); if(flashAmt<0.002) flashAmt=0;
+  var i,p;
+  if(weather===2||weather===3){
+    if(weather===3&&flashAmt<0.01&&Math.random()<dt*0.42) flashAmt=1;
+    wxCtx.lineCap='round';
+    for(i=0;i<wxParts.length;i++){
+      p=wxParts[i]; var yy=((p.y+timeSec*p.s*(weather===3?1.55:1.15))%1)*h; var xx=(((p.x-timeSec*0.035*p.s)%1)+1)%1*w;
+      wxCtx.strokeStyle='rgba(185,220,255,'+(0.24+0.28*p.s)+')'; wxCtx.lineWidth=0.8+0.8*p.s;
+      wxCtx.beginPath(); wxCtx.moveTo(xx,yy); wxCtx.lineTo(xx-p.len*0.45*p.s,yy+p.len*p.s); wxCtx.stroke();
+    }
+  } else if(weather===4){
+    for(i=0;i<wxParts.length;i++){
+      p=wxParts[i]; var sy2=((p.y+timeSec*p.s*0.105)%1)*h; var sx2=(((p.x+Math.sin(timeSec*1.3+p.ph)*0.025)%1)+1)%1*w;
+      wxCtx.beginPath(); wxCtx.fillStyle='rgba(255,255,255,'+(0.42+0.38*p.s)+')'; wxCtx.arc(sx2,sy2,1.1+1.7*p.s,0,6.283); wxCtx.fill();
+    }
+  }
+  if(flashAmt>0.01){ wxCtx.fillStyle='rgba(230,238,255,'+(flashAmt*0.33)+')'; wxCtx.fillRect(0,0,w,h); }
 }
 function frame(t){
   window.requestAnimationFrame(frame);
   var dt=(t-lastT)/1000; if(!dt||dt<0||dt>0.2) dt=0.016; lastT=t;
   if(!entered) return;
-  timeSec+=dt; update(dt);
+  timeSec+=dt; update(dt); updateWeather(dt);
   try{ render(); }catch(e){ console.error(e); }
 }
 window.requestAnimationFrame(frame);
@@ -1129,8 +1439,17 @@ function gsearch(q){ return 'https://www.google.com/search?q='+encodeURIComponen
 function openDetail(h){
   panelOpen=true;
   var html='<div class="detailIcon">'+h.icon+'</div><div class="tag">'+h.level+'</div><h2>'+h.title+'</h2><p>'+h.text+'</p>';
-  if(h.q) html+='<a class="btnlink" target="_blank" rel="noopener" href="'+gsearch(h.q)+'">Chercher sur Internet ↗</a>';
+  var isElev=!!(h.id&&h.id.indexOf('ascenseur')>=0);
+  if(isElev){
+    html+='<div class="tag">Commande de la cabine</div><div id="elevBtns">';
+    for(var ei=1;ei<levels.length;ei++) html+='<button type="button" data-floor="'+ei+'" class="'+(ei===cur?'cur':'')+'">'+['','🏠 Rez-de-chaussée','🛏️ Étage 1','🛡️ Étage 2'][ei]+(ei===cur?' · ici':'')+'</button>';
+    html+='</div><p style="font-size:13px;color:#94a3b8;margin-top:12px">Les portes se ferment, la cabine se déplace puis rouvre à l’étage choisi.</p>';
+  } else if(h.q) html+='<a class="btnlink" target="_blank" rel="noopener" href="'+gsearch(h.q)+'">Chercher sur Internet ↗</a>';
   openSheet(html);
+  if(isElev){
+    var eb=sheetBody.querySelectorAll('#elevBtns button');
+    for(var ej=0;ej<eb.length;ej++) eb[ej].addEventListener('click',function(ev){ ev.preventDefault(); ev.stopPropagation(); elevatorGo(parseInt(this.getAttribute('data-floor'),10)); });
+  }
 }
 function showList(){
   panelOpen=true;
@@ -1150,14 +1469,22 @@ function showProject(){
   openSheet(html);
 }
 function showHelp(){
-  var html='<div class="tag">Commandes · vol créatif</div><h2>Comment se déplacer</h2>'+
-  '<p><b>Au clavier :</b> <b>Z</b> avancer, <b>S</b> reculer, <b>Q</b> gauche, <b>D</b> droite (ou WASD et flèches). <b>Espace</b> ou <b>E</b> pour monter, <b>Maj</b> ou <b>C</b> pour descendre. <b>Ctrl</b> pour accélérer. La direction suivie est celle du regard : regarde vers le haut et avance pour t’élever.</p>'+
-  '<p><b>À la souris / au trackpad :</b> glisse pour tourner la caméra. Avec une souris, un clic capture le pointeur comme dans un jeu PC ; Échap le libère.</p>'+
-  '<p><b>Au doigt :</b> joystick en bas à gauche pour avancer, reculer et glisser sur le côté, boutons <b>▲ ▼</b> à droite pour monter et descendre, et glisse sur la vue pour regarder.</p>'+
-  '<p><b>Les pastilles dorées :</b> touche-les pour ouvrir la fiche d’un équipement, d’une pièce ou d’un concept, avec un lien de recherche.</p>'+
-  '<p><b>En bas :</b> change de niveau à tout moment (Extérieur, RDC, Étage 1, Étage 2). Tu peux t’élever au-dessus du toit, de la piscine et des arbres.</p>';
+  var html='<div class="tag">Commandes · version 3.0</div><h2>Modes façon Minecraft</h2>'+
+  '<p><b>F3</b> fait tourner les modes : <b>Survie → Créatif → Spectateur</b>. <b>F4</b> tourne dans l’autre sens. Sur iPad, touche la pastille de mode en haut à droite.</p>'+
+  '<p><b>⛏️ Survie :</b> gravité réelle, on ne vole pas. <b>Espace</b> pour sauter. Si tu passais du créatif à la survie en l’air, tu retombes et tu atterris.</p>'+
+  '<p><b>🕹️ Créatif :</b> vol libre avec <b>Espace / Maj</b> ou <b>▲ ▼</b>, mais les murs et les portes fermées ne se traversent pas.</p>'+
+  '<p><b>👻 Spectateur :</b> tu traverses absolument tout — murs, portes, sol et plafond — et tu voles plus vite.</p>'+
+  '<p><b>Déplacement :</b> <b>Z S Q D</b> (ou WASD et flèches), <b>Ctrl</b> pour accélérer. On avance maintenant uniquement à l’horizontale : regarder le plafond ne fait plus décoller ni flotter.</p>'+
+  '<p><b>F5 :</b> passe en vue troisième personne avec Steve, puis revient en première personne.</p>'+
+  '<p><b>Portes :</b> vise une porte et fais <b>clic droit</b> (ou touche <b>✋</b> en haut) pour l’ouvrir ou la fermer. Échap libère la souris capturée.</p>'+
+  '<p><b>Météo :</b> touche la pastille ☀️ en haut pour faire défiler Soleil, Nuageux, Pluie, Orage avec éclairs, et Neige. Le temps change aussi tout seul après un moment.</p>'+
+  '<p><b>Ascenseur :</b> touche sa pastille 🛗 à l’étage ou au rez-de-chaussée pour choisir la destination, la cabine s’y rend.</p>'+
+  '<p><b>Jardin et antennes :</b> explore le potager devant la maison, puis vole vers la parcelle technique isolée au nord-est pour les mâts 5G/6G et 400 km.</p>';
   openSheet(html);
 }
+document.getElementById('modePill').addEventListener('click',function(e){ e.preventDefault(); cycleMode(1); });
+document.getElementById('weatherPill').addEventListener('click',function(e){ e.preventDefault(); cycleWeather(); });
+document.getElementById('useBtn').addEventListener('click',function(e){ e.preventDefault(); interact(); });
 document.getElementById('bChat3d').addEventListener('click',function(e){ e.preventDefault(); openChat(); });
 document.getElementById('bList').addEventListener('click',function(e){ e.preventDefault(); showList(); });
 document.getElementById('bHelp').addEventListener('click',function(e){ e.preventDefault(); showHelp(); });
@@ -1168,6 +1495,7 @@ window.addEventListener('resize',function(){ resize(); });
 window.addEventListener('orientationchange',function(){ setTimeout(resize,300); });
 var mouseLocked=false;
 canvas.addEventListener('pointerdown',function(e){
+  if(e.button===2&&entered&&!locked()){ e.preventDefault(); interact(); return; }
   if(locked()||!entered||mouseLocked) return;
   canvas._lid=e.pointerId; canvas._lx=e.clientX; canvas._ly=e.clientY;
   try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
@@ -1181,6 +1509,8 @@ canvas.addEventListener('pointermove',function(e){
 });
 function endLook(e){ if(canvas._lid===e.pointerId) canvas._lid=null; }
 canvas.addEventListener('pointerup',endLook); canvas.addEventListener('pointercancel',endLook);
+canvas.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+window.addEventListener('contextmenu',function(e){ if(entered) e.preventDefault(); });
 canvas.addEventListener('click',function(e){
   if(!entered||locked()||mouseLocked) return;
   if(e.pointerType==='mouse'&&canvas.requestPointerLock){ try{ var pr=canvas.requestPointerLock(); if(pr&&pr.catch) pr.catch(function(){}); }catch(err){} }
@@ -1219,6 +1549,9 @@ if(downBtn){
 }
 window.addEventListener('keydown',function(e){
   var tg=e.target&&e.target.tagName; if(tg==='INPUT'||tg==='TEXTAREA'){ if(e.code==='Escape'){ e.target.blur(); closeChat(); closeSheet(); } return; }
+  if(e.code==='F3'){ e.preventDefault(); if(!e.repeat) cycleMode(1); return; }
+  if(e.code==='F4'){ e.preventDefault(); if(!e.repeat) cycleMode(-1); return; }
+  if(e.code==='F5'){ e.preventDefault(); if(!e.repeat) toggleView(); return; }
   keys[e.code]=true;
   if(e.code==='Escape'){ closeSheet(); closeChat(); }
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','PageDown'].indexOf(e.code)>=0) e.preventDefault();
@@ -1311,8 +1644,8 @@ document.getElementById('bEnter').addEventListener('click',function(e){
   e.preventDefault();
   if(!gl){ showToast('WebGL n’est pas disponible sur ce navigateur.',5000); return; }
   entered=true; home.classList.add('hide'); hud.classList.remove('off'); cross.classList.remove('off');
-  resize(); buildFloorBar(); setLevel(0);
-  showToast('Vol créatif : ZQSD + Espace/Maj au clavier · joystick + ▲▼ au doigt · glisse pour regarder.',5400);
+  resize(); buildFloorBar(); setMode('creative',false); setLevel(0); setWeather(0,false);
+  showToast('Mode Créatif · ZQSD se déplacer · F3/F4 modes · F5 Steve · clic droit portes · ✋ et météo en haut.',5400);
 });
 document.getElementById('bHome').addEventListener('click',function(e){
   e.preventDefault(); entered=false; home.classList.remove('hide'); hud.classList.add('off'); cross.classList.add('off'); markers.innerHTML=''; closeSheet(); closeChat();
@@ -1334,6 +1667,7 @@ function guideTick(){
 }
 window.setInterval(guideTick,3000);
 setTimeout(guideTick,500);
+setWeather(0,false);
 resize();
 })();
 </script>
