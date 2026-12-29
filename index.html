@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b1220">
-<title>Maison Rêve 3.0 · visite 3D</title>
+<title>Maison Rêve 3.1 · visite 3D</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b1220;color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
@@ -114,7 +114,7 @@ button.pill{cursor:pointer}
   <div class="eyebrow">Projet 2026 · maquette interactive</div>
   <h1>Maison <em>Rêve</em></h1>
   <div class="sub">Ton tableau Freeform devient une maison que l'on visite : 20 × 10 m, trois niveaux, du garage au bunker.</div>
-  <div class="meta">WebGL temps réel · textures procédurales, ombres et reflets · pensée pour un iPad 9<br><span style="color:#86efac">Version 3.1 · inventaire E, souris capturée, météo aléatoire et confort</span></div>
+  <div class="meta">WebGL temps réel · textures procédurales, ombres et reflets · pensée pour un iPad 9<br><span style="color:#86efac">Version 3.1.1 · souris capturée, inventaire E et confort</span></div>
   <div class="cta">
     <button id="bEnter" class="btn gold">▶︎ Entrer dans la maison</button>
     <button id="bProj" class="btn ghost">Découvrir le projet</button>
@@ -166,7 +166,7 @@ button.pill{cursor:pointer}
 <div id="toast"></div>
 <script>
 'use strict';
-var MR_VERSION = '3.1.0';
+var MR_VERSION = '3.1.1';
 var H = 2.75, T = 0.14;
 var ccache = {};
 var M={PAINT:0,WOOD:1,FLOOR:2,TILE:3,CONCRETE:4,GRASS:5,WATER:6,GLASS:7,METAL:8,SOLAR:9,FABRIC:10,MARBLE:11,FOLIAGE:12,EMIT:13,SCREEN:14,DARK:15};
@@ -1207,8 +1207,8 @@ function cycleMode(dir){ var idx=MODE_ORDER.indexOf(gameMode); idx=(idx+dir+MODE
 function toggleView(){ viewMode=viewMode?0:1; showToast(viewMode?'F5 · caméra troisième personne, voici Steve !':'F5 · retour en première personne',1900); }
 function doorLabel(d){ return d.id.replace('porte_','').replace(/_/g,' '); }
 function showInventory(){
-  var html='<div class="tag">Sac à dos · touche E pour fermer</div><h2>🎒 Inventaire</h2><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px">';
-  for(var ii=0;ii<16;ii++){ var it=inventory[ii]; html+='<div style="aspect-ratio:1;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:'+(it?'rgba(246,196,83,.14)':'rgba(255,255,255,.04)')+';display:flex;align-items:center;justify-content:center;text-align:center;padding:4px;font-size:11px;line-height:1.2;color:#f8fafc">'+(it||'')+'</div>'; }
+  var html='<div class="tag">Sac à dos · touche E pour fermer</div><h2>🎒 Inventaire</h2><div style="display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-top:8px">';
+  for(var ii=0;ii<16;ii++){ var it=inventory[ii]; html+='<div style="aspect-ratio:1;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:'+(it?'rgba(246,196,83,.14)':'rgba(255,255,255,.04)')+';display:flex;align-items:center;justify-content:center;text-align:center;padding:4px;font-size:11px;line-height:1.2;color:#f8fafc">'+(it||'')+'</div>'; }
   html+='</div><p style="margin-top:12px;font-size:13px;color:#94a3b8">Approche-toi du bassin extérieur ou du bassin du bunker et fais clic droit pour attraper un poisson. Devant les bacs du potager, clic droit pour récolter un légume.</p>';
   openSheet(html);
 }
@@ -1480,14 +1480,14 @@ function showProject(){
   openSheet(html);
 }
 function showHelp(){
-  var html='<div class="tag">Commandes · version 3.0</div><h2>Modes façon Minecraft</h2>'+
+  var html='<div class="tag">Commandes · version 3.1</div><h2>Modes façon Minecraft</h2>'+
   '<p><b>F3</b> fait tourner les modes : <b>Survie → Créatif → Spectateur</b>. <b>F4</b> tourne dans l’autre sens. Sur iPad, touche la pastille de mode en haut à droite.</p>'+
   '<p><b>⛏️ Survie :</b> gravité réelle, on ne vole pas. <b>Espace</b> pour sauter. Si tu passais du créatif à la survie en l’air, tu retombes et tu atterris.</p>'+
   '<p><b>🕹️ Créatif :</b> vol libre avec <b>Espace / Maj</b> ou <b>▲ ▼</b>, mais les murs et les portes fermées ne se traversent pas.</p>'+
   '<p><b>👻 Spectateur :</b> tu traverses absolument tout — murs, portes, sol et plafond — et tu voles plus vite.</p>'+
   '<p><b>Déplacement :</b> <b>Z S Q D</b> (ou WASD et flèches), <b>Ctrl</b> pour accélérer. On avance maintenant uniquement à l’horizontale : regarder le plafond ne fait plus décoller ni flotter.</p>'+
   '<p><b>F5 :</b> passe en vue troisième personne avec Steve, puis revient en première personne.</p>'+
-  '<p><b>Souris libre :</b> déplace simplement la souris ou le trackpad sur la scène pour tourner la caméra, sans maintenir aucun clic. Un clic permet aussi de capturer la souris encore plus finement, Échap la libère.</p>'+
+  '<p><b>Souris :</b> elle est capturée automatiquement au centre et masquée comme dans Minecraft sur ordinateur ou trackpad. Bouge-la pour regarder, sans clic maintenu. <b>Échap</b> la libère ; un clic sur la scène la recapture.</p>'+
   '<p><b>Portes :</b> vise une porte et fais <b>clic droit</b> (ou touche <b>✋</b> en haut) pour l’ouvrir ou la fermer.</p>'+
   '<p><b>Météo :</b> touche la pastille ☀️ en haut pour faire défiler Soleil, Nuageux, Pluie, Orage avec éclairs, et Neige. Le temps change aussi tout seul après un moment.</p>'+
   '<p><b>Ascenseur :</b> touche sa pastille 🛗 à l’étage ou au rez-de-chaussée pour choisir la destination, la cabine s’y rend.</p>'+
