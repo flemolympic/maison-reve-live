@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b1220">
-<title>Maison Rêve 3.1 · visite 3D</title>
+<title>Maison Rêve 3.2 · visite 3D</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b1220;color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
@@ -114,7 +114,7 @@ button.pill{cursor:pointer}
   <div class="eyebrow">Projet 2026 · maquette interactive</div>
   <h1>Maison <em>Rêve</em></h1>
   <div class="sub">Ton tableau Freeform devient une maison que l'on visite : 20 × 10 m, trois niveaux, du garage au bunker.</div>
-  <div class="meta">WebGL temps réel · textures procédurales, ombres et reflets · pensée pour un iPad 9<br><span style="color:#86efac">Version 3.1.1 · souris capturée, inventaire E et confort</span></div>
+  <div class="meta">WebGL temps réel · textures procédurales, ombres et reflets · pensée pour un iPad 9<br><span style="color:#86efac">Version 3.2 · escaliers, ascenseur traversable et finitions</span></div>
   <div class="cta">
     <button id="bEnter" class="btn gold">▶︎ Entrer dans la maison</button>
     <button id="bProj" class="btn ghost">Découvrir le projet</button>
@@ -166,7 +166,7 @@ button.pill{cursor:pointer}
 <div id="toast"></div>
 <script>
 'use strict';
-var MR_VERSION = '3.1.1';
+var MR_VERSION = '3.2.0';
 var H = 2.75, T = 0.14;
 var ccache = {};
 var M={PAINT:0,WOOD:1,FLOOR:2,TILE:3,CONCRETE:4,GRASS:5,WATER:6,GLASS:7,METAL:8,SOLAR:9,FABRIC:10,MARBLE:11,FOLIAGE:12,EMIT:13,SCREEN:14,DARK:15};
@@ -216,6 +216,7 @@ function tri(L,a,b,c,n,k){
   A.push(c[0],c[1],c[2],n[0],n[1],n[2],k[0],k[1],k[2],m);
 }
 function quad(L,a,b,c,d,n,k){ tri(L,a,b,c,n,k); tri(L,a,c,d,n,k); }
+function ceilingHole(L,c){ pushBox(L,0,H,0,9.0,0.07,10,c); pushBox(L,10.8,H,0,9.2,0.07,10,c); pushBox(L,9.0,H,0,1.8,0.07,0.8,c); pushBox(L,9.0,H,4.3,1.8,0.07,5.7,c); }
 function pushBox(L,x,y,z,w,h,d,c){
   if (w<=0 || h<=0 || d<=0) return;
   var x1=x+w, y1=y+h, z1=z+d, k=col(c);
@@ -457,7 +458,7 @@ function buildRDC(){
   pushBox(L,8.8,-0.08,4.6,4.0,0.08,5.4,'#d2c7b4');
   pushBox(L,8.8,-0.08,0,4.0,0.08,4.6,'#aab2b8');
   pushBox(L,12.8,-0.08,0,7.2,0.08,10,'#a9afb3');
-  pushBox(L,0,H,0,20,0.07,10,'#f3efe6');
+  ceilingHole(L,'#f3efe6');
   wx(L,0,20,0,[],{t:0.2,col:'#e3d7c2'});
   wx(L,0,20,10,[[5.5,6.7,2.3],[14.2,19.0,2.5]],{t:0.2,col:'#e3d7c2'});
   wz(L,0,10,0,[],{t:0.2,col:'#e3d7c2'});
@@ -466,7 +467,7 @@ function buildRDC(){
   wz(L,0,3.4,3.6,[[1.0,2.0,2.08]],{col:'#f2ecdf'});
   wz(L,3.4,10,3.6,[[6.2,7.2,2.08]],{col:'#f2ecdf'});
   wz(L,0,4.6,8.8,[[3.5,4.5,2.08]],{col:'#f2ecdf'});
-  wx(L,8.8,12.8,4.6,[[9.6,10.8,2.3]],{col:'#f2ecdf'});
+  wx(L,8.8,12.8,4.6,[[9.1,10.7,2.3]],{col:'#f2ecdf'});
   wz(L,0,10,12.8,[[6.0,7.1,2.1]],{col:'#f2ecdf'});
   pushBox(L,0.5,0,0.18,0.78,0.86,0.72,'#f1f5f9');
   pushBox(L,0.62,0.24,0.9,0.54,0.42,0.03,'#475569');
@@ -502,11 +503,20 @@ function buildRDC(){
   plant(L,8.25,8.6,1.1);
   plant(L,4.0,3.85,0.8);
   pushBox(L,5.9,0,9.5,1.2,0.05,0.35,'#475569');
-  pushBox(L,11.2,0,0.3,1.4,2.45,2.1,'#adc0ce');
-  pushBox(L,11.3,0,2.41,1.2,2.1,0.05,'#64748b');
-  pushBox(L,11.88,0,2.43,0.04,2.1,0.04,'#334155');
-  pushBox(L,11.75,2.48,2.3,0.3,0.12,0.12,'#f6c453');
-  for (i=0;i<12;i++) pushBox(L,9.1,0,0.95+i*0.275,1.6,(i+1)*0.21,0.275,'#c7b299');
+  pushBox(L,11.2,0,0.3,1.4,0.06,2.1,'#475569');
+  pushBox(L,11.2,0,0.3,1.4,2.45,0.08,'#adc0ce');
+  pushBox(L,11.2,0,0.38,0.08,2.45,2.02,'#b8c7d3');
+  pushBox(L,12.52,0,0.38,0.08,2.45,2.02,'#b8c7d3');
+  pushBox(L,11.2,2.37,0.38,1.4,0.08,2.02,'#94a3b8');
+  pushBox(L,11.2,0,2.4,0.27,2.45,0.08,'#94a3b8');
+  pushBox(L,12.33,0,2.4,0.27,2.45,0.08,'#94a3b8');
+  pushBox(L,11.47,2.15,2.4,0.86,0.30,0.08,'#94a3b8');
+  pushBox(L,12.43,1.15,0.92,0.08,0.72,0.46,'#0f172a');
+  pushBox(L,12.42,1.58,1.02,0.03,0.16,0.2,'#f6c453');
+  pushBox(L,12.42,1.33,1.02,0.03,0.16,0.2,'#60a5fa');
+  pushBox(L,11.25,0.98,1.72,1.28,0.06,0.05,'#f6c453');
+  pushBox(L,11.25,0.98,1.72,0.05,0.9,0.05,'#f6c453');
+  for (i=0;i<12;i++){ var sh=(12-i)*0.21; pushBox(L,9.1,0,0.95+i*0.275,1.6,sh,0.275,'#b88b61'); pushBox(L,9.1,Math.max(0,sh-0.025),0.95+i*0.275,1.6,0.025,0.275,'#e7c79b'); pushBox(L,9.1,Math.max(0,sh-0.085),1.205+i*0.275,1.6,0.06,0.018,'#8a5e3a'); }
   pushBox(L,10.72,0.2,0.95,0.07,0.85,4.1,'#8b5e3c');
   car(L,15.55,3.35,'#2563eb');
   car(L,17.95,3.35,'#dc2626');
@@ -519,7 +529,7 @@ function buildRDC(){
   addHot(L,'rdc_vente',[1.8,1.8,6.4],'🛍️','L’espace de vente','Une boutique de 24 m² sur la façade ouest : présentoirs, table centrale et comptoir. Clin d’œil à tes projets, on pourrait y vendre les créations faites dans les salles de travail du dernier étage.','aménagement boutique 24 m2 présentoirs comptoir','vente boutique magasin produit');
   addHot(L,'rdc_buanderie',[1.8,1.9,1.6],'🧺','La gestion du linge','Buanderie de 10 m² : deux machines, bac, étagères et rangement. Elle est reliée au local serveurs par une porte de service et alimentée par le circuit d’eau recyclée.','aménager buanderie machine à laver sèche linge rangements','buanderie linge machine laver');
   addHot(L,'rdc_serveurs',[5.8,1.9,1.4],'🖥️','Le local serveurs IA','18 m² de technique : baies de serveurs, onduleur, climatisation et arrivée de la fibre. C’est le cerveau de la maison. Il gère la domotique, la pompe de la citerne, le suivi de l’énergie et le futur serveur IA.','local serveurs domestique baie de brassage onduleur climatisation','serveurs serveur ia technique fibre cerveau');
-  addHot(L,'rdc_ascenseur',[11.75,2.3,2.7],'🛗','L’ascenseur','Ascenseur privé desservant les trois niveaux, cabine de 1,4 × 2,1 m accessible de plain-pied depuis le hall. Pratique pour les courses, les malles du bunker, et indispensable plus tard.','ascenseur privé maison particulière prix','ascenseur');
+  addHot(L,'rdc_ascenseur',[12.38,1.42,1.25],'🛗','L’ascenseur','Ascenseur privé desservant les trois niveaux, cabine de 1,4 × 2,1 m accessible de plain-pied depuis le hall. Pratique pour les courses, les malles du bunker, et indispensable plus tard.','ascenseur privé maison particulière prix','ascenseur');
   addHot(L,'rdc_escalier',[9.85,2.0,2.4],'🪜','L’escalier et la rampe','Escalier central de douze marches en bois, avec main courante. Une rampe douce côté hall double l’accès pour les poussettes et les personnes à mobilité réduite.','escalier intérieur bois 12 marches mains courantes','escalier rampe marches');
   addHot(L,'rdc_garage',[16.6,1.7,4.6],'🚗','Le garage','72 m² pour deux voitures de front, plus un coin atelier, un établi et des rayonnages. Grande porte sud de 4,8 m. On rejoint le hall à pied par le couloir au sec.','garage 2 voitures atelier établi aménagement','garage voiture atelier');
   return L;
@@ -534,16 +544,25 @@ function bed(L,cx,cz,w,l,blanket){
 }
 function wardrobe(L,x,z,w,d,h,c){ pushBox(L,x,0,z,w,h,d,c); pushBox(L,x+w/2-0.02,0.08,z+d-0.03,0.04,h-0.16,0.04,'#334155'); }
 function addCore(L){
-  pushBox(L,11.2,0,0.3,1.4,2.45,2.1,'#adc0ce');
-  pushBox(L,11.3,0,2.41,1.2,2.1,0.05,'#64748b');
-  pushBox(L,11.88,0,2.43,0.04,2.1,0.04,'#334155');
-  pushBox(L,11.75,2.48,2.3,0.3,0.12,0.12,'#f6c453');
+  pushBox(L,11.2,0,0.3,1.4,0.06,2.1,'#475569');
+  pushBox(L,11.2,0,0.3,1.4,2.45,0.08,'#adc0ce');
+  pushBox(L,11.2,0,0.38,0.08,2.45,2.02,'#b8c7d3');
+  pushBox(L,12.52,0,0.38,0.08,2.45,2.02,'#b8c7d3');
+  pushBox(L,11.2,2.37,0.38,1.4,0.08,2.02,'#94a3b8');
+  pushBox(L,11.2,0,2.4,0.27,2.45,0.08,'#94a3b8');
+  pushBox(L,12.33,0,2.4,0.27,2.45,0.08,'#94a3b8');
+  pushBox(L,11.47,2.15,2.4,0.86,0.30,0.08,'#94a3b8');
+  pushBox(L,12.43,1.15,0.92,0.08,0.72,0.46,'#0f172a');
+  pushBox(L,12.42,1.58,1.02,0.03,0.16,0.2,'#f6c453');
+  pushBox(L,12.42,1.33,1.02,0.03,0.16,0.2,'#60a5fa');
+  pushBox(L,11.25,0.98,1.72,1.28,0.06,0.05,'#f6c453');
+  pushBox(L,11.25,0.98,1.72,0.05,0.9,0.05,'#f6c453');
   var i;
-  for (i=0;i<12;i++) pushBox(L,9.1,0,0.95+i*0.275,1.6,(i+1)*0.21,0.275,'#c7b299');
+  for (i=0;i<12;i++){ var sh=(12-i)*0.21; pushBox(L,9.1,0,0.95+i*0.275,1.6,sh,0.275,'#b88b61'); pushBox(L,9.1,Math.max(0,sh-0.025),0.95+i*0.275,1.6,0.025,0.275,'#e7c79b'); pushBox(L,9.1,Math.max(0,sh-0.085),1.205+i*0.275,1.6,0.06,0.018,'#8a5e3a'); }
   pushBox(L,10.72,0.2,0.95,0.07,0.85,4.1,'#8b5e3c');
 }
 function buildE1(){
-  var L = mkLevel('Étage 1',{x:10.6,z:1.7,yaw:Math.PI,minX:-1,maxX:21,minZ:-1,maxZ:11});
+  var L = mkLevel('Étage 1',{x:11.9,z:3.35,yaw:0,minX:-1,maxX:21,minZ:-1,maxZ:11});
   pushBox(L,0,-0.08,0,4.4,0.08,4.4,'#d9b98f');
   pushBox(L,4.4,-0.08,0,4.4,0.08,4.4,'#d9b98f');
   pushBox(L,8.8,-0.08,0,4.0,0.08,4.4,'#aab2b8');
@@ -554,7 +573,7 @@ function buildE1(){
   pushBox(L,4.0,-0.08,5.6,6.5,0.08,4.4,'#c89f6a');
   pushBox(L,10.5,-0.08,5.6,4.5,0.08,4.4,'#d9d2c5');
   pushBox(L,15.0,-0.08,5.6,5.0,0.08,4.4,'#c89f6a');
-  pushBox(L,0,H,0,20,0.07,10,'#f3efe6');
+  ceilingHole(L,'#f3efe6');
   wx(L,0,20,0,[],{t:0.2,col:'#e3d7c2'});
   wx(L,0,20,10,[],{t:0.2,col:'#e3d7c2'});
   wz(L,0,10,0,[],{t:0.2,col:'#e3d7c2'});
@@ -564,7 +583,7 @@ function buildE1(){
   wz(L,0,4.4,8.8,[],{});
   wz(L,0,4.4,12.8,[],{});
   wx(L,0,8.8,4.4,[[1.6,2.6,2.08],[6.4,7.4,2.08]],{});
-  wx(L,8.8,12.8,4.4,[[9.8,11.4,2.3]],{});
+  wx(L,8.8,12.8,4.4,[[9.1,10.7,2.3]],{});
   wx(L,12.8,20,4.4,[[14.0,15.0,2.08],[17.8,18.8,2.08]],{});
   wx(L,0,20,5.6,[[1.6,2.6,2.08],[6.8,8.0,2.3],[12.4,13.4,2.08],[17.0,18.2,2.08]],{});
   wz(L,5.6,10,4.0,[],{});
@@ -655,11 +674,11 @@ function buildE1(){
   addHot(L,'e1_reception',[7.1,1.9,7.6],'🛋️','La salle de réception','Près de 29 m² pour recevoir : canapé en L, table basse, grand écran mural et mobilier clair sur parquet. De quoi asseoir huit à dix personnes, ou projeter un film en famille.','salon 29 m2 aménagement canapé table basse écran mural','réception salon séjour recevoir');
   addHot(L,'e1_cuisine',[12.9,1.8,7.9],'🍳','La cuisine','Environ 20 m² : plan de travail en L sur le mur sud, îlot central avec évier, réfrigérateur américain et rangements hauts. Le sol gris clair tranche avec le parquet des pièces de vie.','cuisine îlot central 20 m2 réfrigérateur américain aménagement','cuisine îlot réfrigérateur');
   addHot(L,'e1_dining',[17.5,1.8,7.6],'🍽️','La salle à manger','22 m² avec une table en bois de 2,60 m pour six à huit couverts, six chaises, un tapis et un buffet. Elle communique avec le couloir central, comme la cuisine juste à côté.','salle à manger 22 m2 table 8 personnes buffet','salle à manger table repas');
-  addHot(L,'e1_ascenseur',[11.75,2.3,2.7],'🛗','L’ascenseur · Étage 1','La cabine dessert le garage et le hall au rez-de-chaussée, la vie de famille à cet étage et les loisirs sous le toit. Touche un étage ci-dessous pour partir : les portes se ferment et la cabine s’arrête à destination.','ascenseur étage 1 maison','ascenseur');
+  addHot(L,'e1_ascenseur',[12.38,1.42,1.25],'🛗','L’ascenseur · Étage 1','La cabine dessert le garage et le hall au rez-de-chaussée, la vie de famille à cet étage et les loisirs sous le toit. Touche un étage ci-dessous pour partir : les portes se ferment et la cabine s’arrête à destination.','ascenseur étage 1 maison','ascenseur');
   return L;
 }
 function buildE2(){
-  var L = mkLevel('Étage 2 · Bunker',{x:10.6,z:1.7,yaw:Math.PI,minX:-1,maxX:21,minZ:-1,maxZ:11});
+  var L = mkLevel('Étage 2 · Bunker',{x:11.9,z:3.35,yaw:0,minX:-1,maxX:21,minZ:-1,maxZ:11});
   pushBox(L,0,-0.08,0,4.0,0.08,4.4,'#d9b98f');
   pushBox(L,4.0,-0.08,0,4.8,0.08,4.4,'#d9b98f');
   pushBox(L,8.8,-0.08,0,4.0,0.08,4.4,'#aab2b8');
@@ -669,7 +688,7 @@ function buildE2(){
   pushBox(L,0,-0.08,5.6,4.4,0.08,4.4,'#d6c9e0');
   pushBox(L,4.4,-0.08,5.6,4.4,0.08,4.4,'#cfd8dc');
   pushBox(L,8.8,-0.08,5.6,11.2,0.08,4.4,'#5f6b76');
-  pushBox(L,0,H,0,20,0.07,10,'#e8e4da');
+  ceilingHole(L,'#e8e4da');
   wx(L,0,20,0,[],{t:0.2,col:'#d8ccb8'});
   wx(L,0,20,10,[],{t:0.2,col:'#d8ccb8'});
   wz(L,0,10,0,[],{t:0.2,col:'#d8ccb8'});
@@ -678,7 +697,7 @@ function buildE2(){
   wz(L,0,4.4,8.8,[],{});
   wz(L,0,4.4,12.8,[],{});
   wx(L,0,8.8,4.4,[[1.4,2.4,2.08],[6.0,7.0,2.08]],{});
-  wx(L,8.8,12.8,4.4,[[9.8,11.4,2.3]],{});
+  wx(L,8.8,12.8,4.4,[[9.1,10.7,2.3]],{});
   wx(L,12.8,20,4.4,[[13.8,14.8,2.08],[17.6,18.6,2.08]],{});
   wx(L,0,20,5.6,[[1.6,2.6,2.08],[6.0,7.0,2.08],[10.0,11.1,2.15]],{});
   wz(L,5.6,10,4.4,[],{});
@@ -788,7 +807,7 @@ function buildE2(){
   addHot(L,'e2_jardin',[14.0,1.9,9.35],'🌱','Le mini-jardin hydroponique','Deux tables de culture sous LED roses, sans terre : laitues, herbes aromatiques et tomates cerises. L’eau riche du bassin à poissons sert d’engrais, c’est le principe de l’aquaponie.','mini jardin hydroponique intérieur LED basilic salade','mini jardin hydroponique plantes');
   addHot(L,'e2_bassin',[17.6,1.2,8.0],'🐠','Le bassin à poissons intérieur','Un bassin circulaire d’un mètre de rayon, fermé et filtré, qui peut accueillir des poissons robustes. En plus de la nourriture, il fournit de l’eau fertile pour le mini-jardin.','aquaponie bassin poissons intérieur maison','bassin poissons intérieur aquaculture');
   addHot(L,'e2_stock',[14.2,2.2,6.0],'🥫','Le stock de nourriture','Trois étagères hautes de la réserve : conserves, riz, pâtes, bocaux et rations. Rotation tous les six mois pour que rien ne périme. C’est ce qui rend le bunker crédible en cas de crise.','réserve alimentaire longue conservation rotation 6 mois','stock nourriture réserve conserves');
-  addHot(L,'e2_ascenseur',[11.75,2.3,2.7],'🛗','L’ascenseur · Étage 2','La cabine dessert le garage et le hall au rez-de-chaussée, la vie de famille à l’étage 1 et les loisirs sous le toit. Touche un étage ci-dessous pour partir.','ascenseur étage 2 bunker maison','ascenseur');
+  addHot(L,'e2_ascenseur',[12.38,1.42,1.25],'🛗','L’ascenseur · Étage 2','La cabine dessert le garage et le hall au rez-de-chaussée, la vie de famille à l’étage 1 et les loisirs sous le toit. Touche un étage ci-dessous pour partir.','ascenseur étage 2 bunker maison','ascenseur');
   return L;
 }
 
@@ -863,7 +882,7 @@ var FS=[
 '#endif',
 'varying vec3 vN; varying vec3 vC; varying vec3 vP; varying float vMat; varying vec4 vSh;',
 'uniform vec3 uCam;',
-'uniform float uTime; uniform float uIndoor; uniform float uHasShadow; uniform float uFog; uniform float uWX; uniform float uFlash;',
+'uniform float uTime; uniform float uIndoor; uniform float uHasShadow; uniform float uFog; uniform float uWX; uniform float uFlash; uniform float uSnow;',
 'uniform sampler2D uTex; uniform sampler2D uShadowTex;',
 'float unpackDepth(vec4 rgba){ return dot(rgba, vec4(1.0,1.0/255.0,1.0/65025.0,1.0/16581375.0)); }',
 'float shadowFactor(){',
@@ -979,6 +998,7 @@ var FS=[
 '    float fog=clamp((distance(uCam,vP)-27.0)/65.0,0.0,1.0)*uFog;',
 '    col=mix(col,vec3(0.55,0.72,0.88),fog);',
 '  }',
+'  if(uSnow>0.005 && uIndoor<0.5 && n.y>0.45 && mat!=6){ float sn=smoothstep(0.45,0.92,n.y)*uSnow*0.88; vec3 snowCol=vec3(0.82,0.9,1.0)*(0.58+0.42*max(dot(n,normalize(vec3(0.3,0.92,0.22))),0.0)); col=mix(col,snowCol,sn); col+=vec3(0.1,0.11,0.12)*sn*pow(max(sin(vP.x*37.0+vP.z*29.0)*0.5+0.5,0.0),14.0); }',
 '  gl_FragColor=vec4(finalize(col),1.0);',
 '}'].join('\n');
 var SKY_VS=['attribute vec2 aP; varying vec2 vP; void main(){ vP=aP; gl_Position=vec4(aP,0.0,1.0); }'].join('\n');
@@ -1135,7 +1155,8 @@ var keys={}, joy={fwd:0,strafe:0,id:null}, touchUp=false, touchDown=false;
 var gameMode='creative', prevMode='creative', viewMode=0, onGround=false, lastInteract=0, rideTo=-1, ridePhase=0;
 var inventory=['📱 Téléphone','🔑 Clés','🔦 Lampe torche','🧭 Boussole'];
 var WX_NAMES=['Soleil','Nuageux','Pluie','Orage','Neige'], WX_ICONS=['☀️','⛅','🌧️','⛈️','❄️'], WX_LEVELS=[0,0.8,2.2,3,1.25];
-var weather=0, wxLevel=0, wxAuto=0, flashAmt=0, wxParts=[], wxCanvas=null, wxCtx=null;
+var weather=0, wxLevel=0, wxAuto=0, flashAmt=0, wxParts=[], wxCanvas=null, wxCtx=null, snowAmt=0;
+var stairActive=false;
 (function(){ var eb=levels[0].block; if(eb.length>=6){ eb[0].h=9.2; eb[1].h=0.3; eb[2].h=6.6; eb[3].h=0.3; eb[4].h=0.3; eb[5].h=2.0; } })();
 if(gl){ try{ initGL(); }catch(err){ gl=null; console.error(err); } }
 function resize(){
@@ -1155,7 +1176,7 @@ function buildFloorBar(){
   });
 }
 function setLevel(i){
-  cur=i; var st=levels[i].start; pos.x=st.x; pos.z=st.z; pos.y=1.62; vel.x=vel.y=vel.z=0; yaw=st.yaw||0; pitch=0; onGround=(gameMode==='survival'); rideTo=-1;
+  cur=i; var st=levels[i].start; pos.x=st.x; pos.z=st.z; pos.y=1.62; vel.x=vel.y=vel.z=0; yaw=st.yaw||0; pitch=0; onGround=(gameMode==='survival'); rideTo=-1; stairActive=false;
   document.getElementById('levelName').textContent=levels[i].name;
   var bs=floorBar.children; for(var j=0;j<bs.length;j++) bs[j].className='fbtn'+(j===i?' on':'');
   rebuildMarkers(); closeSheet();
@@ -1231,6 +1252,7 @@ function interact(){
   if(best){ best.open=!best.open; showToast((best.open?'🚪 Porte ouverte':'🚪 Porte fermée')+(best.open?' · tu peux passer.':' · elle bloque le passage.'),1300); }
   else showToast('Vise une porte de près puis clic droit, touche ✋ ou E.',1700);
 }
+function stairGo(next){ if(rideTo>=0) return; rideTo=next; ridePhase=0.16; stairActive=false; var f=document.getElementById('fade'); if(f) f.classList.add('on'); showToast('🪜 Escalier · '+levels[next].name,1700); }
 function elevatorGo(i){
   if(rideTo>=0||i===cur) return;
   rideTo=i; ridePhase=0; closeSheet(); var f=document.getElementById('fade'); if(f) f.classList.add('on');
@@ -1311,6 +1333,15 @@ function update(dt){
     if(!hit(pos.x,nz,ny)) pos.z=nz; else vel.z=0;
     pos.y=ny;
   }
+  // Escaliers : montée marche par marche, puis passage à l’étage supérieur.
+  var stairZone=(cur>=1&&cur<=2&&pos.x>9.05&&pos.x<10.75&&pos.z>0.88&&pos.z<4.32);
+  if(stairZone && !stairActive && pos.z>3.72 && f>0.08 && gameMode!=='spectator') stairActive=true;
+  if(stairActive && !stairZone) stairActive=false;
+  if(stairActive && stairZone && gameMode!=='spectator'){
+    var sIdx=Math.max(0,Math.min(11,Math.floor((4.25-pos.z)/0.275))); var rise=(12-sIdx)*0.21;
+    pos.y=1.62+rise; vel.y=0; onGround=true;
+    if(pos.z<1.48) stairGo(cur+1);
+  }
   var st0=levels[cur].start, mg=spectator?24:0.5;
   if(pos.x<st0.minX-mg||pos.x>st0.maxX+mg||pos.z<st0.minZ-mg||pos.z>st0.maxZ+mg||pos.y<-12||pos.y>80){
     var s0=st0; pos.x=s0.x; pos.z=s0.z; pos.y=1.62; vel.x=vel.y=vel.z=0; onGround=false;
@@ -1376,7 +1407,7 @@ function render(){
   gl.uniformMatrix4fv(uModel,false,new Float32Array(IDENT));
   gl.uniform3f(uCam,eye[0],eye[1],eye[2]); gl.uniform1f(uTime,timeSec);
   gl.uniform1f(uIndoor,ext?0:1); gl.uniform1f(uHasShadow,(ext&&shReady)?1:0); gl.uniform1f(uFog,ext?1:0);
-  gl.uniform1f(uWX,ext?wxLevel+flashAmt*1.25:0); gl.uniform1f(uFlash,ext?flashAmt:0);
+  gl.uniform1f(uWX,ext?wxLevel+flashAmt*1.25:0); gl.uniform1f(uFlash,ext?flashAmt:0); gl.uniform1f(uSnow,ext?snowAmt:0);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,atlasTex); gl.uniform1i(uTex,0);
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,ext&&shTex?shTex:atlasTex); gl.uniform1i(uShadowTex,1);
   bindMainMesh(L.buf); gl.drawArrays(gl.TRIANGLES,0,L.count);
@@ -1406,6 +1437,7 @@ function setWeather(idx,announce){
 }
 function cycleWeather(){ setWeather(weather+1,true); }
 function updateWeather(dt){
+  if(weather===4 && cur===0 && entered) snowAmt=Math.min(1,snowAmt+dt*0.075); else snowAmt=Math.max(0,snowAmt-dt*0.045);
   if(!wxCanvas||!wxCtx){ wxCanvas=document.getElementById('wx'); if(wxCanvas) wxCtx=wxCanvas.getContext('2d'); }
   if(!wxCanvas||!wxCtx) return;
   var ext=(cur===0);
@@ -1480,7 +1512,7 @@ function showProject(){
   openSheet(html);
 }
 function showHelp(){
-  var html='<div class="tag">Commandes · version 3.1</div><h2>Modes façon Minecraft</h2>'+
+  var html='<div class="tag">Commandes · version 3.2</div><h2>Modes façon Minecraft</h2>'+
   '<p><b>F3</b> fait tourner les modes : <b>Survie → Créatif → Spectateur</b>. <b>F4</b> tourne dans l’autre sens. Sur iPad, touche la pastille de mode en haut à droite.</p>'+
   '<p><b>⛏️ Survie :</b> gravité réelle, on ne vole pas. <b>Espace</b> pour sauter. Si tu passais du créatif à la survie en l’air, tu retombes et tu atterris.</p>'+
   '<p><b>🕹️ Créatif :</b> vol libre avec <b>Espace / Maj</b> ou <b>▲ ▼</b>, mais les murs et les portes fermées ne se traversent pas.</p>'+
@@ -1490,7 +1522,7 @@ function showHelp(){
   '<p><b>Souris :</b> elle est capturée automatiquement au centre et masquée comme dans Minecraft sur ordinateur ou trackpad. Bouge-la pour regarder, sans clic maintenu. <b>Échap</b> la libère ; un clic sur la scène la recapture.</p>'+
   '<p><b>Portes :</b> vise une porte et fais <b>clic droit</b> (ou touche <b>✋</b> en haut) pour l’ouvrir ou la fermer.</p>'+
   '<p><b>Météo :</b> touche la pastille ☀️ en haut pour faire défiler Soleil, Nuageux, Pluie, Orage avec éclairs, et Neige. Le temps change aussi tout seul après un moment.</p>'+
-  '<p><b>Ascenseur :</b> touche sa pastille 🛗 à l’étage ou au rez-de-chaussée pour choisir la destination, la cabine s’y rend.</p>'+
+  '<p><b>Escaliers :</b> entre par le bas au rez-de-chaussée ou à l’étage et avance vers le nord : les marches se montent une à une, puis l’étage supérieur s’ouvre.</p>'+'<p><b>Ascenseur :</b> touche sa pastille 🛗 à l’étage ou au rez-de-chaussée pour choisir la destination, la cabine s’y rend.</p>'+
   '<p><b>Jardin et antennes :</b> explore le potager devant la maison, puis vole vers la parcelle technique isolée au nord-est pour les mâts 5G/6G et 400 km.</p>';
   openSheet(html);
 }
