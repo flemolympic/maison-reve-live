@@ -102,7 +102,7 @@ button.pill{cursor:pointer}
   <div class="eyebrow">Projet 2026 · maquette interactive</div>
   <h1>Maison <em>Rêve</em></h1>
   <div class="sub">Ton tableau Freeform devient une maison que l'on visite : 20 × 10 m, trois niveaux, du garage au bunker.</div>
-  <div class="meta">WebGL temps réel · textures procédurales, ombres et reflets · pensée pour un iPad 9</div>
+  <div class="meta">WebGL temps réel · textures procédurales, ombres et reflets · pensée pour un iPad 9<br><span style="color:#86efac">Version 2.1 · mises à jour automatiques actives</span></div>
   <div class="cta">
     <button id="bEnter" class="btn gold">▶︎ Entrer dans la maison</button>
     <button id="bProj" class="btn ghost">Découvrir le projet</button>
@@ -150,6 +150,7 @@ button.pill{cursor:pointer}
 <div id="toast"></div>
 <script>
 'use strict';
+var MR_VERSION = '2.1.0';
 var H = 2.75, T = 0.14;
 var ccache = {};
 var M={PAINT:0,WOOD:1,FLOOR:2,TILE:3,CONCRETE:4,GRASS:5,WATER:6,GLASS:7,METAL:8,SOLAR:9,FABRIC:10,MARBLE:11,FOLIAGE:12,EMIT:13,SCREEN:14,DARK:15};
