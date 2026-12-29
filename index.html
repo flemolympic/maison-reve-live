@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b1220">
-<title>Maison Rêve 3.4 · visite 3D</title>
+<title>Maison Rêve 3.4.1 · visite 3D</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b1220;color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
@@ -116,7 +116,7 @@ body.cursorless #gl{cursor:none !important}
   <div class="eyebrow">Projet 2026 · maquette interactive</div>
   <h1>Maison <em>Rêve</em></h1>
   <div class="sub">Ton tableau Freeform devient une maison que l'on visite : 20 × 10 m, trois niveaux, du garage au bunker.</div>
-  <div class="meta">WebGL temps réel · textures procédurales, ombres et reflets · pensée pour un iPad 9<br><span style="color:#86efac">Version 3.4 · capture native du curseur Apple et réticule central</span></div>
+  <div class="meta">WebGL temps réel · textures procédurales, ombres et reflets · pensée pour un iPad 9<br><span style="color:#86efac">Version 3.4.1 · curseur Apple capturé au centre, axe vertical corrigé</span></div>
   <div class="cta">
     <button id="bEnter" class="btn gold">▶︎ Entrer dans la maison</button>
     <button id="bProj" class="btn ghost">Découvrir le projet</button>
@@ -168,7 +168,7 @@ body.cursorless #gl{cursor:none !important}
 <div id="toast"></div>
 <script>
 'use strict';
-var MR_VERSION = '3.4.0';
+var MR_VERSION = '3.4.1';
 var H = 2.75, T = 0.14;
 var ccache = {};
 var M={PAINT:0,WOOD:1,FLOOR:2,TILE:3,CONCRETE:4,GRASS:5,WATER:6,GLASS:7,METAL:8,SOLAR:9,FABRIC:10,MARBLE:11,FOLIAGE:12,EMIT:13,SCREEN:14,DARK:15};
@@ -1182,7 +1182,7 @@ window.__mrNativeLock=function(on){
 };
 window.__mrNativeMove=function(dx,dy){
   if(!entered||locked()||!mouseLocked) return;
-  yaw+=dx*0.0022; pitch-=dy*0.0022;
+  yaw+=dx*0.0022; pitch+=dy*0.0022;
   if(pitch>1.48) pitch=1.48; if(pitch<-1.48) pitch=-1.48;
 };
 window.__mrNativeButton=function(btn,down){
