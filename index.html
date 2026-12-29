@@ -114,7 +114,7 @@ button.pill{cursor:pointer}
   <div class="eyebrow">Projet 2026 · maquette interactive</div>
   <h1>Maison <em>Rêve</em></h1>
   <div class="sub">Ton tableau Freeform devient une maison que l'on visite : 20 × 10 m, trois niveaux, du garage au bunker.</div>
-  <div class="meta">WebGL temps réel · textures procédurales, ombres et reflets · pensée pour un iPad 9<br><span style="color:#86efac">Version 3.0.1 · modes Minecraft, météo, textures HD, portes et souris libre</span></div>
+  <div class="meta">WebGL temps réel · textures procédurales, ombres et reflets · pensée pour un iPad 9<br><span style="color:#86efac">Version 3.1 · inventaire E, souris capturée, météo aléatoire et confort</span></div>
   <div class="cta">
     <button id="bEnter" class="btn gold">▶︎ Entrer dans la maison</button>
     <button id="bProj" class="btn ghost">Découvrir le projet</button>
@@ -131,6 +131,7 @@ button.pill{cursor:pointer}
     <div class="rightbtns">
       <button id="modePill" class="pill modePill" title="Changer de mode (F3/F4)">🕹️ Créatif</button>
       <button id="weatherPill" class="pill" title="Changer la météo">☀️ Soleil</button>
+      <button id="invBtn" class="pill" title="Inventaire (E)">🎒</button>
       <button id="useBtn" class="pill useBtn" title="Interagir (clic droit / E)">✋</button>
       <button id="bChat3d" class="pill">💬</button>
       <button id="bList" class="pill">☰ Éléments</button>
@@ -165,7 +166,7 @@ button.pill{cursor:pointer}
 <div id="toast"></div>
 <script>
 'use strict';
-var MR_VERSION = '3.0.1';
+var MR_VERSION = '3.1.0';
 var H = 2.75, T = 0.14;
 var ccache = {};
 var M={PAINT:0,WOOD:1,FLOOR:2,TILE:3,CONCRETE:4,GRASS:5,WATER:6,GLASS:7,METAL:8,SOLAR:9,FABRIC:10,MARBLE:11,FOLIAGE:12,EMIT:13,SCREEN:14,DARK:15};
@@ -1132,6 +1133,7 @@ function initGL(){
 var cur=0, pos={x:0,y:1.62,z:0}, vel={x:0,y:0,z:0}, yaw=0, pitch=0, entered=false, panelOpen=false, chatOpenFlag=false, lastT=0, timeSec=0;
 var keys={}, joy={fwd:0,strafe:0,id:null}, touchUp=false, touchDown=false;
 var gameMode='creative', prevMode='creative', viewMode=0, onGround=false, lastInteract=0, rideTo=-1, ridePhase=0;
+var inventory=['📱 Téléphone','🔑 Clés','🔦 Lampe torche','🧭 Boussole'];
 var WX_NAMES=['Soleil','Nuageux','Pluie','Orage','Neige'], WX_ICONS=['☀️','⛅','🌧️','⛈️','❄️'], WX_LEVELS=[0,0.8,2.2,3,1.25];
 var weather=0, wxLevel=0, wxAuto=0, flashAmt=0, wxParts=[], wxCanvas=null, wxCtx=null;
 (function(){ var eb=levels[0].block; if(eb.length>=6){ eb[0].h=9.2; eb[1].h=0.3; eb[2].h=6.6; eb[3].h=0.3; eb[4].h=0.3; eb[5].h=2.0; } })();
@@ -1204,9 +1206,18 @@ var MODE_HELP={survival:'⛏️ Mode Survie · gravité active, Espace pour saut
 function cycleMode(dir){ var idx=MODE_ORDER.indexOf(gameMode); idx=(idx+dir+MODE_ORDER.length)%MODE_ORDER.length; setMode(MODE_ORDER[idx],true); }
 function toggleView(){ viewMode=viewMode?0:1; showToast(viewMode?'F5 · caméra troisième personne, voici Steve !':'F5 · retour en première personne',1900); }
 function doorLabel(d){ return d.id.replace('porte_','').replace(/_/g,' '); }
+function showInventory(){
+  var html='<div class="tag">Sac à dos · touche E pour fermer</div><h2>🎒 Inventaire</h2><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px">';
+  for(var ii=0;ii<16;ii++){ var it=inventory[ii]; html+='<div style="aspect-ratio:1;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:'+(it?'rgba(246,196,83,.14)':'rgba(255,255,255,.04)')+';display:flex;align-items:center;justify-content:center;text-align:center;padding:4px;font-size:11px;line-height:1.2;color:#f8fafc">'+(it||'')+'</div>'; }
+  html+='</div><p style="margin-top:12px;font-size:13px;color:#94a3b8">Approche-toi du bassin extérieur ou du bassin du bunker et fais clic droit pour attraper un poisson. Devant les bacs du potager, clic droit pour récolter un légume.</p>';
+  openSheet(html);
+}
+function addItem(name){ if(inventory.indexOf(name)<0 && inventory.length<16){ inventory.push(name); showToast('🎒 + '+name+' ajouté à l’inventaire',1800); return true; } showToast('Déjà dans l’inventaire : '+name,1400); return false; }
 function interact(){
   if(!entered||locked()) return;
   var now=Date.now(); if(now-lastInteract<180) return; lastInteract=now;
+  if(cur===0){ var pd=Math.sqrt((pos.x-31)*(pos.x-31)+(pos.z-20)*(pos.z-20)); if(pd<4.6 && pos.y<4){ addItem('🐟 Poisson du bassin'); return; } if(pos.x>11.8&&pos.x<19.2&&pos.z>10.8&&pos.z<16.8&&pos.y<3.2){ addItem('🥬 Légume du potager'); return; } }
+  if(cur===3){ var bd=Math.sqrt((pos.x-17.6)*(pos.x-17.6)+(pos.z-8.0)*(pos.z-8.0)); if(bd<2.2){ addItem('🐠 Poisson du bunker'); return; } }
   var cp=Math.cos(pitch), fx=Math.sin(yaw)*cp, fy=Math.sin(pitch), fz=-Math.cos(yaw)*cp;
   var best=null, bs=-999, i, d, cth, cs, cxx, czz, dx, dy, dz, dist, dot, score;
   for(i=0;i<doors.length;i++){
@@ -1248,7 +1259,7 @@ function update(dt){
     if(keys.KeyS||keys.ArrowDown) f-=1;
     if(keys.KeyD||keys.ArrowRight) st+=1;
     if(keys.KeyA||keys.KeyQ||keys.ArrowLeft) st-=1;
-    if(keys.Space||keys.KeyE||touchUp) upIn+=1;
+    if(keys.Space||touchUp) upIn+=1;
     if(keys.ShiftLeft||keys.ShiftRight||keys.KeyC||keys.PageDown||touchDown) upIn-=1;
     f+=joy.fwd; st+=joy.strafe;
     if(f<-1) f=-1; if(f>1) f=1; if(st<-1) st=-1; if(st>1) st=1; if(upIn<-1) upIn=-1; if(upIn>1) upIn=1;
@@ -1404,7 +1415,7 @@ function updateWeather(dt){
   if(wxCanvas.width!==cw||wxCanvas.height!==ch){ wxCanvas.width=cw; wxCanvas.height=ch; }
   wxCtx.setTransform(dpr,0,0,dpr,0,0);
   var w=window.innerWidth,h=window.innerHeight; wxCtx.clearRect(0,0,w,h);
-  wxAuto+=dt; if(wxAuto>72){ wxAuto=0; setWeather(weather+1,true); }
+  wxAuto+=dt; if(wxAuto>72){ var nw=weather; while(nw===weather) nw=Math.floor(Math.random()*WX_NAMES.length); setWeather(nw,true); wxAuto=-Math.floor(Math.random()*22); }
   flashAmt*=Math.exp(-dt*6.5); if(flashAmt<0.002) flashAmt=0;
   var i,p;
   if(weather===2||weather===3){
@@ -1483,6 +1494,7 @@ function showHelp(){
   '<p><b>Jardin et antennes :</b> explore le potager devant la maison, puis vole vers la parcelle technique isolée au nord-est pour les mâts 5G/6G et 400 km.</p>';
   openSheet(html);
 }
+document.getElementById('invBtn').addEventListener('click',function(e){ e.preventDefault(); if(panelOpen) closeSheet(); else showInventory(); });
 document.getElementById('modePill').addEventListener('click',function(e){ e.preventDefault(); cycleMode(1); });
 document.getElementById('weatherPill').addEventListener('click',function(e){ e.preventDefault(); cycleWeather(); });
 document.getElementById('useBtn').addEventListener('click',function(e){ e.preventDefault(); interact(); });
@@ -1505,7 +1517,7 @@ canvas.addEventListener('pointerdown',function(e){
 canvas.addEventListener('pointermove',function(e){
   if(canvas._lid!==e.pointerId){
     // Souris / trackpad libre : survoler la scène suffit pour tourner la tête, sans clic maintenu.
-    if(entered&&!locked()&&!mouseLocked&&(e.pointerType==='mouse'||e.pointerType==='pen')){
+    if(entered&&!locked()&&!mouseLocked&&!canvas.requestPointerLock&&(e.pointerType==='mouse'||e.pointerType==='pen')){
       var mxx=e.movementX, myy=e.movementY;
       if(mxx===undefined||myy===undefined){ if(canvas._hx===undefined){ canvas._hx=e.clientX; canvas._hy=e.clientY; } mxx=e.clientX-canvas._hx; myy=e.clientY-canvas._hy; canvas._hx=e.clientX; canvas._hy=e.clientY; }
       if(Math.abs(mxx)<180&&Math.abs(myy)<180){ yaw+=mxx*0.0025; pitch-=myy*0.0022; if(pitch>1.48) pitch=1.48; if(pitch<-1.48) pitch=-1.48; }
@@ -1563,6 +1575,7 @@ window.addEventListener('keydown',function(e){
   if(e.code==='F3'){ e.preventDefault(); if(!e.repeat) cycleMode(1); return; }
   if(e.code==='F4'){ e.preventDefault(); if(!e.repeat) cycleMode(-1); return; }
   if(e.code==='F5'){ e.preventDefault(); if(!e.repeat) toggleView(); return; }
+  if(e.code==='KeyE'){ e.preventDefault(); if(!e.repeat){ if(panelOpen&&sheet.classList.contains('on')) closeSheet(); else if(!panelOpen&&!chatOpenFlag) showInventory(); } return; }
   keys[e.code]=true;
   if(e.code==='Escape'){ closeSheet(); closeChat(); }
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','PageDown'].indexOf(e.code)>=0) e.preventDefault();
@@ -1654,8 +1667,9 @@ document.getElementById('bProj').addEventListener('click',function(e){ e.prevent
 document.getElementById('bEnter').addEventListener('click',function(e){
   e.preventDefault();
   if(!gl){ showToast('WebGL n’est pas disponible sur ce navigateur.',5000); return; }
-  entered=true; home.classList.add('hide'); hud.classList.remove('off'); cross.classList.remove('off');
-  resize(); buildFloorBar(); setMode('creative',false); setLevel(0); setWeather(0,false);
+  entered=true; keys={}; touchUp=false; touchDown=false; home.classList.add('hide'); hud.classList.remove('off'); cross.classList.remove('off');
+  resize(); buildFloorBar(); setMode('creative',false); setLevel(0); setWeather(0,false); canvas.tabIndex=0; try{ canvas.focus(); }catch(e){}
+  if(canvas.requestPointerLock&&window.matchMedia&&window.matchMedia('(pointer:fine)').matches){ try{ var pl=canvas.requestPointerLock(); if(pl&&pl.catch) pl.catch(function(){}); }catch(e){} }
   showToast('Mode Créatif · ZQSD se déplacer · F3/F4 modes · F5 Steve · clic droit portes · ✋ et météo en haut.',5400);
 });
 document.getElementById('bHome').addEventListener('click',function(e){
