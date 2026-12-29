@@ -41,7 +41,9 @@ button.pill{cursor:pointer}
 .pill small{font-weight:500;color:#94a3b8}
 #levelName{font-size:13px;color:#f6c453}
 .rightbtns{display:flex;gap:8px}
-#cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(255,255,255,.75);z-index:4;pointer-events:none;box-shadow:0 0 5px rgba(0,0,0,.7)}
+#gl{cursor:none !important}
+#cross{position:fixed;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border:1.5px solid rgba(255,255,255,.88);border-radius:50%;background:transparent;z-index:4;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.5),0 0 8px rgba(0,0,0,.55)}
+#cross:after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#f6c453;box-shadow:0 0 4px rgba(0,0,0,.8)}
 #markers{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden}
 .mk{position:absolute;left:0;top:0;width:38px;height:38px;margin:0;display:flex;align-items:center;justify-content:center;font-size:19px;border-radius:50%;background:rgba(15,23,42,.78);border:1.6px solid #f6c453;box-shadow:0 0 0 4px rgba(246,196,83,.16),0 4px 14px rgba(0,0,0,.45);pointer-events:auto;cursor:pointer;will-change:transform}
 .mk:active{background:#f6c453}
@@ -114,7 +116,7 @@ button.pill{cursor:pointer}
   <div class="eyebrow">Projet 2026 · maquette interactive</div>
   <h1>Maison <em>Rêve</em></h1>
   <div class="sub">Ton tableau Freeform devient une maison que l'on visite : 20 × 10 m, trois niveaux, du garage au bunker.</div>
-  <div class="meta">WebGL temps réel · textures procédurales, ombres et reflets · pensée pour un iPad 9<br><span style="color:#86efac">Version 3.2 · escaliers, ascenseur traversable et finitions</span></div>
+  <div class="meta">WebGL temps réel · textures procédurales, ombres et reflets · pensée pour un iPad 9<br><span style="color:#86efac">Version 3.3 · curseur masqué, réticule central et corrections</span></div>
   <div class="cta">
     <button id="bEnter" class="btn gold">▶︎ Entrer dans la maison</button>
     <button id="bProj" class="btn ghost">Découvrir le projet</button>
@@ -166,7 +168,7 @@ button.pill{cursor:pointer}
 <div id="toast"></div>
 <script>
 'use strict';
-var MR_VERSION = '3.2.0';
+var MR_VERSION = '3.3.0';
 var H = 2.75, T = 0.14;
 var ccache = {};
 var M={PAINT:0,WOOD:1,FLOOR:2,TILE:3,CONCRETE:4,GRASS:5,WATER:6,GLASS:7,METAL:8,SOLAR:9,FABRIC:10,MARBLE:11,FOLIAGE:12,EMIT:13,SCREEN:14,DARK:15};
@@ -848,7 +850,7 @@ addDoor(3,'porte_bunker',10.0,5.6,1.06,2.12,0,1.36,'#475569');
 var canvas=document.getElementById('gl');
 var gl=null;
 try{ gl=canvas.getContext('webgl',{antialias:true,alpha:false,powerPreference:'high-performance'})||canvas.getContext('experimental-webgl'); }catch(e){ gl=null; }
-var program=null,uVP=null,uCam=null,uFog=null,uTime=null,uIndoor=null,uHasShadow=null,uTex=null,uShadowTex=null,uLightVP=null,aPos=null,aNor=null,aCol=null,aMat=null,uModel=null,uWX=null,uFlash=null;
+var program=null,uVP=null,uCam=null,uFog=null,uTime=null,uIndoor=null,uHasShadow=null,uTex=null,uShadowTex=null,uLightVP=null,aPos=null,aNor=null,aCol=null,aMat=null,uModel=null,uWX=null,uFlash=null,uSnow=null;
 var skyProgram=null,skyBuf=null,skyLoc={};
 var shProgram=null,shPos=null,shVP=null,shFbo=null,shTex=null,shSize=1024,shReady=false;
 var atlasTex=null;
@@ -1129,7 +1131,7 @@ function initDynamics(){
 }
 function initGL(){
   program=makeProgram(VS,FS);
-  uVP=gl.getUniformLocation(program,'uVP'); uCam=gl.getUniformLocation(program,'uCam'); uTime=gl.getUniformLocation(program,'uTime'); uIndoor=gl.getUniformLocation(program,'uIndoor'); uHasShadow=gl.getUniformLocation(program,'uHasShadow'); uFog=gl.getUniformLocation(program,'uFog'); uTex=gl.getUniformLocation(program,'uTex'); uShadowTex=gl.getUniformLocation(program,'uShadowTex'); uLightVP=gl.getUniformLocation(program,'uLightVP'); uModel=gl.getUniformLocation(program,'uModel'); uWX=gl.getUniformLocation(program,'uWX'); uFlash=gl.getUniformLocation(program,'uFlash');
+  uVP=gl.getUniformLocation(program,'uVP'); uCam=gl.getUniformLocation(program,'uCam'); uTime=gl.getUniformLocation(program,'uTime'); uIndoor=gl.getUniformLocation(program,'uIndoor'); uHasShadow=gl.getUniformLocation(program,'uHasShadow'); uFog=gl.getUniformLocation(program,'uFog'); uTex=gl.getUniformLocation(program,'uTex'); uShadowTex=gl.getUniformLocation(program,'uShadowTex'); uLightVP=gl.getUniformLocation(program,'uLightVP'); uModel=gl.getUniformLocation(program,'uModel'); uWX=gl.getUniformLocation(program,'uWX'); uFlash=gl.getUniformLocation(program,'uFlash'); uSnow=gl.getUniformLocation(program,'uSnow');
   aPos=gl.getAttribLocation(program,'aPos'); aNor=gl.getAttribLocation(program,'aNor'); aCol=gl.getAttribLocation(program,'aCol'); aMat=gl.getAttribLocation(program,'aMat');
   skyProgram=makeProgram(SKY_VS,SKY_FS);
   skyLoc.fwd=gl.getUniformLocation(skyProgram,'uFwd'); skyLoc.right=gl.getUniformLocation(skyProgram,'uRight'); skyLoc.up=gl.getUniformLocation(skyProgram,'uUp'); skyLoc.tan=gl.getUniformLocation(skyProgram,'uTan'); skyLoc.aspect=gl.getUniformLocation(skyProgram,'uAspect'); skyLoc.time=gl.getUniformLocation(skyProgram,'uTime'); skyLoc.wx=gl.getUniformLocation(skyProgram,'uWX'); skyLoc.aP=gl.getAttribLocation(skyProgram,'aP');
@@ -1568,9 +1570,9 @@ canvas.addEventListener('contextmenu',function(e){ e.preventDefault(); });
 window.addEventListener('contextmenu',function(e){ if(entered) e.preventDefault(); });
 canvas.addEventListener('click',function(e){
   if(!entered||locked()||mouseLocked) return;
-  if(e.pointerType==='mouse'&&canvas.requestPointerLock){ try{ var pr=canvas.requestPointerLock(); if(pr&&pr.catch) pr.catch(function(){}); }catch(err){} }
+  if(canvas.requestPointerLock){ try{ var pr=canvas.requestPointerLock(); if(pr&&pr.catch) pr.catch(function(){}); }catch(err){} }
 });
-document.addEventListener('pointerlockchange',function(){ mouseLocked=(document.pointerLockElement===canvas); if(mouseLocked) showToast('Souris capturée · Échap pour la libérer',2200); });
+document.addEventListener('pointerlockchange',function(){ mouseLocked=(document.pointerLockElement===canvas); if(mouseLocked) showToast('Souris masquée · réticule au centre · Échap pour libérer',2200); });
 document.addEventListener('mousemove',function(e){
   if(!mouseLocked||!entered||locked()) return;
   yaw+=(e.movementX||0)*0.0022; pitch-=(e.movementY||0)*0.0022;
@@ -1699,13 +1701,14 @@ document.getElementById('bProj').addEventListener('click',function(e){ e.prevent
 document.getElementById('bEnter').addEventListener('click',function(e){
   e.preventDefault();
   if(!gl){ showToast('WebGL n’est pas disponible sur ce navigateur.',5000); return; }
-  entered=true; keys={}; touchUp=false; touchDown=false; home.classList.add('hide'); hud.classList.remove('off'); cross.classList.remove('off');
+  entered=true; document.body.classList.add('cursorless'); keys={}; touchUp=false; touchDown=false; home.classList.add('hide'); hud.classList.remove('off'); cross.classList.remove('off');
   resize(); buildFloorBar(); setMode('creative',false); setLevel(0); setWeather(0,false); canvas.tabIndex=0; try{ canvas.focus(); }catch(e){}
-  if(canvas.requestPointerLock&&window.matchMedia&&window.matchMedia('(pointer:fine)').matches){ try{ var pl=canvas.requestPointerLock(); if(pl&&pl.catch) pl.catch(function(){}); }catch(e){} }
+  canvas.style.cursor='none';
+  if(canvas.requestPointerLock){ try{ var pl=canvas.requestPointerLock(); if(pl&&pl.catch) pl.catch(function(){}); }catch(e){} }
   showToast('Mode Créatif · ZQSD se déplacer · F3/F4 modes · F5 Steve · clic droit portes · ✋ et météo en haut.',5400);
 });
 document.getElementById('bHome').addEventListener('click',function(e){
-  e.preventDefault(); entered=false; home.classList.remove('hide'); hud.classList.add('off'); cross.classList.add('off'); markers.innerHTML=''; closeSheet(); closeChat();
+  e.preventDefault(); entered=false; document.body.classList.remove('cursorless'); home.classList.remove('hide'); hud.classList.add('off'); cross.classList.add('off'); markers.innerHTML=''; closeSheet(); closeChat();
 });
 var gStep=0, gTimer=null;
 function guideTick(){
