@@ -114,7 +114,7 @@ button.pill{cursor:pointer}
   <div class="eyebrow">Projet 2026 · maquette interactive</div>
   <h1>Maison <em>Rêve</em></h1>
   <div class="sub">Ton tableau Freeform devient une maison que l'on visite : 20 × 10 m, trois niveaux, du garage au bunker.</div>
-  <div class="meta">WebGL temps réel · textures procédurales, ombres et reflets · pensée pour un iPad 9<br><span style="color:#86efac">Version 3.0 · modes Minecraft, météo, textures HD et portes interactives</span></div>
+  <div class="meta">WebGL temps réel · textures procédurales, ombres et reflets · pensée pour un iPad 9<br><span style="color:#86efac">Version 3.0.1 · modes Minecraft, météo, textures HD, portes et souris libre</span></div>
   <div class="cta">
     <button id="bEnter" class="btn gold">▶︎ Entrer dans la maison</button>
     <button id="bProj" class="btn ghost">Découvrir le projet</button>
@@ -165,7 +165,7 @@ button.pill{cursor:pointer}
 <div id="toast"></div>
 <script>
 'use strict';
-var MR_VERSION = '3.0.0';
+var MR_VERSION = '3.0.1';
 var H = 2.75, T = 0.14;
 var ccache = {};
 var M={PAINT:0,WOOD:1,FLOOR:2,TILE:3,CONCRETE:4,GRASS:5,WATER:6,GLASS:7,METAL:8,SOLAR:9,FABRIC:10,MARBLE:11,FOLIAGE:12,EMIT:13,SCREEN:14,DARK:15};
@@ -1476,7 +1476,8 @@ function showHelp(){
   '<p><b>👻 Spectateur :</b> tu traverses absolument tout — murs, portes, sol et plafond — et tu voles plus vite.</p>'+
   '<p><b>Déplacement :</b> <b>Z S Q D</b> (ou WASD et flèches), <b>Ctrl</b> pour accélérer. On avance maintenant uniquement à l’horizontale : regarder le plafond ne fait plus décoller ni flotter.</p>'+
   '<p><b>F5 :</b> passe en vue troisième personne avec Steve, puis revient en première personne.</p>'+
-  '<p><b>Portes :</b> vise une porte et fais <b>clic droit</b> (ou touche <b>✋</b> en haut) pour l’ouvrir ou la fermer. Échap libère la souris capturée.</p>'+
+  '<p><b>Souris libre :</b> déplace simplement la souris ou le trackpad sur la scène pour tourner la caméra, sans maintenir aucun clic. Un clic permet aussi de capturer la souris encore plus finement, Échap la libère.</p>'+
+  '<p><b>Portes :</b> vise une porte et fais <b>clic droit</b> (ou touche <b>✋</b> en haut) pour l’ouvrir ou la fermer.</p>'+
   '<p><b>Météo :</b> touche la pastille ☀️ en haut pour faire défiler Soleil, Nuageux, Pluie, Orage avec éclairs, et Neige. Le temps change aussi tout seul après un moment.</p>'+
   '<p><b>Ascenseur :</b> touche sa pastille 🛗 à l’étage ou au rez-de-chaussée pour choisir la destination, la cabine s’y rend.</p>'+
   '<p><b>Jardin et antennes :</b> explore le potager devant la maison, puis vole vers la parcelle technique isolée au nord-est pour les mâts 5G/6G et 400 km.</p>';
@@ -1502,13 +1503,23 @@ canvas.addEventListener('pointerdown',function(e){
   e.preventDefault();
 });
 canvas.addEventListener('pointermove',function(e){
-  if(canvas._lid!==e.pointerId) return;
+  if(canvas._lid!==e.pointerId){
+    // Souris / trackpad libre : survoler la scène suffit pour tourner la tête, sans clic maintenu.
+    if(entered&&!locked()&&!mouseLocked&&(e.pointerType==='mouse'||e.pointerType==='pen')){
+      var mxx=e.movementX, myy=e.movementY;
+      if(mxx===undefined||myy===undefined){ if(canvas._hx===undefined){ canvas._hx=e.clientX; canvas._hy=e.clientY; } mxx=e.clientX-canvas._hx; myy=e.clientY-canvas._hy; canvas._hx=e.clientX; canvas._hy=e.clientY; }
+      if(Math.abs(mxx)<180&&Math.abs(myy)<180){ yaw+=mxx*0.0025; pitch-=myy*0.0022; if(pitch>1.48) pitch=1.48; if(pitch<-1.48) pitch=-1.48; }
+    }
+    return;
+  }
   var dx=e.clientX-canvas._lx, dy=e.clientY-canvas._ly; canvas._lx=e.clientX; canvas._ly=e.clientY;
   yaw+=dx*0.0044; pitch-=dy*0.0039;
   if(pitch>1.48) pitch=1.48; if(pitch<-1.48) pitch=-1.48;
 });
 function endLook(e){ if(canvas._lid===e.pointerId) canvas._lid=null; }
 canvas.addEventListener('pointerup',endLook); canvas.addEventListener('pointercancel',endLook);
+canvas.addEventListener('pointerenter',function(e){ canvas._hx=e.clientX; canvas._hy=e.clientY; });
+canvas.addEventListener('pointerleave',function(e){ canvas._hx=undefined; canvas._hy=undefined; });
 canvas.addEventListener('contextmenu',function(e){ e.preventDefault(); });
 window.addEventListener('contextmenu',function(e){ if(entered) e.preventDefault(); });
 canvas.addEventListener('click',function(e){
