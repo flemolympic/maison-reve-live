@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b1220">
-<title>Maison Rêve 3.2 · visite 3D</title>
+<title>Maison Rêve 3.4 · visite 3D</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b1220;color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
@@ -41,7 +41,7 @@ button.pill{cursor:pointer}
 .pill small{font-weight:500;color:#94a3b8}
 #levelName{font-size:13px;color:#f6c453}
 .rightbtns{display:flex;gap:8px}
-#gl{cursor:none !important}
+body.cursorless #gl{cursor:none !important}
 #cross{position:fixed;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border:1.5px solid rgba(255,255,255,.88);border-radius:50%;background:transparent;z-index:4;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.5),0 0 8px rgba(0,0,0,.55)}
 #cross:after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#f6c453;box-shadow:0 0 4px rgba(0,0,0,.8)}
 #markers{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden}
@@ -116,7 +116,7 @@ button.pill{cursor:pointer}
   <div class="eyebrow">Projet 2026 · maquette interactive</div>
   <h1>Maison <em>Rêve</em></h1>
   <div class="sub">Ton tableau Freeform devient une maison que l'on visite : 20 × 10 m, trois niveaux, du garage au bunker.</div>
-  <div class="meta">WebGL temps réel · textures procédurales, ombres et reflets · pensée pour un iPad 9<br><span style="color:#86efac">Version 3.3 · curseur masqué, réticule central et corrections</span></div>
+  <div class="meta">WebGL temps réel · textures procédurales, ombres et reflets · pensée pour un iPad 9<br><span style="color:#86efac">Version 3.4 · capture native du curseur Apple et réticule central</span></div>
   <div class="cta">
     <button id="bEnter" class="btn gold">▶︎ Entrer dans la maison</button>
     <button id="bProj" class="btn ghost">Découvrir le projet</button>
@@ -168,7 +168,7 @@ button.pill{cursor:pointer}
 <div id="toast"></div>
 <script>
 'use strict';
-var MR_VERSION = '3.3.0';
+var MR_VERSION = '3.4.0';
 var H = 2.75, T = 0.14;
 var ccache = {};
 var M={PAINT:0,WOOD:1,FLOOR:2,TILE:3,CONCRETE:4,GRASS:5,WATER:6,GLASS:7,METAL:8,SOLAR:9,FABRIC:10,MARBLE:11,FOLIAGE:12,EMIT:13,SCREEN:14,DARK:15};
@@ -1168,6 +1168,28 @@ function resize(){
   if(gl) gl.viewport(0,0,w,h);
 }
 function locked(){ return panelOpen||chatOpenFlag; }
+var pointerReleased=false;
+function hasNativePointer(){ return !!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.mrPointer); }
+function syncPointerLock(){
+  var want=entered&&!panelOpen&&!chatOpenFlag&&!pointerReleased;
+  if(hasNativePointer()){ try{ window.webkit.messageHandlers.mrPointer.postMessage(want?'lock':'unlock'); }catch(e){} }
+  if(want) document.body.classList.add('cursorless'); else document.body.classList.remove('cursorless');
+}
+window.__mrNativeLock=function(on){
+  mouseLocked=!!on;
+  if(on){ pointerReleased=false; document.body.classList.add('cursorless'); showToast('Curseur Apple absorbé · Échap pour libérer',2300); }
+  else { document.body.classList.remove('cursorless'); }
+};
+window.__mrNativeMove=function(dx,dy){
+  if(!entered||locked()||!mouseLocked) return;
+  yaw+=dx*0.0022; pitch-=dy*0.0022;
+  if(pitch>1.48) pitch=1.48; if(pitch<-1.48) pitch=-1.48;
+};
+window.__mrNativeButton=function(btn,down){
+  if(!entered||!down) return;
+  if(btn===2&&!locked()){ interact(); }
+  else if(btn===0&&!locked()&&!mouseLocked){ pointerReleased=false; syncPointerLock(); }
+};
 function buildFloorBar(){
   var labs=['🌿 Extérieur','🏠 RDC','🛏️ Étage 1','🛡️ Étage 2'];
   floorBar.innerHTML='';
@@ -1478,8 +1500,8 @@ function frame(t){
 window.requestAnimationFrame(frame);
 var toastTimer=null;
 function showToast(txt,dur){ toast.textContent=txt; toast.classList.add('on'); if(toastTimer) clearTimeout(toastTimer); toastTimer=setTimeout(function(){ toast.classList.remove('on'); },dur||4200); }
-function openSheet(html){ sheetBody.innerHTML=html; sheet.classList.add('on'); sheet.setAttribute('aria-hidden','false'); panelOpen=true; }
-function closeSheet(){ panelOpen=false; sheet.classList.remove('on'); sheet.setAttribute('aria-hidden','true'); }
+function openSheet(html){ sheetBody.innerHTML=html; sheet.classList.add('on'); sheet.setAttribute('aria-hidden','false'); panelOpen=true; syncPointerLock(); }
+function closeSheet(){ panelOpen=false; sheet.classList.remove('on'); sheet.setAttribute('aria-hidden','true'); syncPointerLock(); }
 function gsearch(q){ return 'https://www.google.com/search?q='+encodeURIComponent(q); }
 function openDetail(h){
   panelOpen=true;
@@ -1570,9 +1592,10 @@ canvas.addEventListener('contextmenu',function(e){ e.preventDefault(); });
 window.addEventListener('contextmenu',function(e){ if(entered) e.preventDefault(); });
 canvas.addEventListener('click',function(e){
   if(!entered||locked()||mouseLocked) return;
+  pointerReleased=false; syncPointerLock();
   if(canvas.requestPointerLock){ try{ var pr=canvas.requestPointerLock(); if(pr&&pr.catch) pr.catch(function(){}); }catch(err){} }
 });
-document.addEventListener('pointerlockchange',function(){ mouseLocked=(document.pointerLockElement===canvas); if(mouseLocked) showToast('Souris masquée · réticule au centre · Échap pour libérer',2200); });
+document.addEventListener('pointerlockchange',function(){ mouseLocked=(document.pointerLockElement===canvas); document.body.classList.toggle('cursorless',mouseLocked||(entered&&!locked()&&!pointerReleased)); if(mouseLocked) showToast('Curseur absorbé · réticule au centre · Échap pour libérer',2200); });
 document.addEventListener('mousemove',function(e){
   if(!mouseLocked||!entered||locked()) return;
   yaw+=(e.movementX||0)*0.0022; pitch-=(e.movementY||0)*0.0022;
@@ -1611,7 +1634,7 @@ window.addEventListener('keydown',function(e){
   if(e.code==='F5'){ e.preventDefault(); if(!e.repeat) toggleView(); return; }
   if(e.code==='KeyE'){ e.preventDefault(); if(!e.repeat){ if(panelOpen&&sheet.classList.contains('on')) closeSheet(); else if(!panelOpen&&!chatOpenFlag) showInventory(); } return; }
   keys[e.code]=true;
-  if(e.code==='Escape'){ closeSheet(); closeChat(); }
+  if(e.code==='Escape'){ pointerReleased=true; closeSheet(); closeChat(); syncPointerLock(); }
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','PageDown'].indexOf(e.code)>=0) e.preventDefault();
 });
 window.addEventListener('keyup',function(e){ keys[e.code]=false; });
@@ -1671,8 +1694,8 @@ function appendMsg(who,text){
   var d=document.createElement('div'); d.className='msg '+(who==='me'?'me':'bot'); d.textContent=text; msgs.appendChild(d); msgs.scrollTop=msgs.scrollHeight;
 }
 var seeded=false, lastUser='';
-function openChat(){ chat.classList.add('on'); chatOpenFlag=true; if(!seeded){ seeded=true; appendMsg('bot','Salut Aloys 👋 Je suis le guide intégré, 100 % hors ligne. Demande-moi une pièce ou un équipement. Pour m’écrire directement, utilise le bouton ci-dessous : ton message part chez Twin.'); } }
-function closeChat(){ chat.classList.remove('on'); chatOpenFlag=false; }
+function openChat(){ chat.classList.add('on'); chatOpenFlag=true; syncPointerLock(); if(!seeded){ seeded=true; appendMsg('bot','Salut Aloys 👋 Je suis le guide intégré, 100 % hors ligne. Demande-moi une pièce ou un équipement. Pour m’écrire directement, utilise le bouton ci-dessous : ton message part chez Twin.'); } }
+function closeChat(){ chat.classList.remove('on'); chatOpenFlag=false; syncPointerLock(); }
 var chipNames=['Le bunker','L’énergie','La piscine','Le garage','Les chambres','La maison'];
 chipNames.forEach(function(c){ var b=document.createElement('button'); b.className='chip'; b.textContent=c; b.addEventListener('click',function(e){ e.preventDefault(); sendMsg(c); }); chips.appendChild(b); });
 function sendMsg(txt){
@@ -1701,14 +1724,15 @@ document.getElementById('bProj').addEventListener('click',function(e){ e.prevent
 document.getElementById('bEnter').addEventListener('click',function(e){
   e.preventDefault();
   if(!gl){ showToast('WebGL n’est pas disponible sur ce navigateur.',5000); return; }
-  entered=true; document.body.classList.add('cursorless'); keys={}; touchUp=false; touchDown=false; home.classList.add('hide'); hud.classList.remove('off'); cross.classList.remove('off');
+  entered=true; pointerReleased=false; keys={}; touchUp=false; touchDown=false; home.classList.add('hide'); hud.classList.remove('off'); cross.classList.remove('off');
   resize(); buildFloorBar(); setMode('creative',false); setLevel(0); setWeather(0,false); canvas.tabIndex=0; try{ canvas.focus(); }catch(e){}
   canvas.style.cursor='none';
   if(canvas.requestPointerLock){ try{ var pl=canvas.requestPointerLock(); if(pl&&pl.catch) pl.catch(function(){}); }catch(e){} }
+  syncPointerLock();
   showToast('Mode Créatif · ZQSD se déplacer · F3/F4 modes · F5 Steve · clic droit portes · ✋ et météo en haut.',5400);
 });
 document.getElementById('bHome').addEventListener('click',function(e){
-  e.preventDefault(); entered=false; document.body.classList.remove('cursorless'); home.classList.remove('hide'); hud.classList.add('off'); cross.classList.add('off'); markers.innerHTML=''; closeSheet(); closeChat();
+  e.preventDefault(); entered=false; pointerReleased=true; document.body.classList.remove('cursorless'); home.classList.remove('hide'); syncPointerLock(); hud.classList.add('off'); cross.classList.add('off'); markers.innerHTML=''; closeSheet(); closeChat();
 });
 var gStep=0, gTimer=null;
 function guideTick(){
